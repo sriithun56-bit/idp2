@@ -1,0 +1,116 @@
+\contentsline {chapter}{List of Figures}{vi}{chapter*.2}%
+\contentsline {chapter}{List of Tables}{viii}{chapter*.3}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introduction}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Literature Review}{3}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Conventional and Improved MPPT Techniques}{4}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}ANN-Based MPPT Controllers}{4}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Wide-Bandgap Devices for Efficient Power Conversion}{5}{subsection.1.2.3}%
+\contentsline {subsection}{\numberline {1.2.4}Identified Research Gap}{6}{subsection.1.2.4}%
+\contentsline {section}{\numberline {1.3}Motivation}{6}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Problem Statement}{6}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Objectives}{7}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Brief Methodology of the Project}{7}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Assumptions and Constraints}{10}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Organisation of the Report}{10}{section.1.8}%
+\contentsline {chapter}{\numberline {2}Theory and Fundamentals of ANN-Based MPPT and Power Conversion}{12}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Solar Photovoltaic Source Characteristics}{13}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Maximum Power Point Tracking Algorithms}{14}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Perturb and Observe}{14}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Artificial Neural Network MPPT}{14}{subsection.2.2.2}%
+\contentsline {section}{\numberline {2.3}Synchronous Buck Converter}{15}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Switching Loss and the Case for GaN MOSFETs}{16}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Artificial Neural Networks as Function Approximators}{17}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Activation Functions and Network Depth}{18}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Training Procedure}{18}{subsection.2.5.2}%
+\contentsline {section}{\numberline {2.6}TinyML and Embedded Deployment}{19}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Summary}{19}{section.2.7}%
+\contentsline {chapter}{\numberline {3}Design of the ANN-MPPT System}{21}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Specifications for the Design}{22}{section.3.1}%
+\contentsline {section}{\numberline {3.2}System Block Diagram}{23}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Smart Grid Decision State Machine}{24}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Schematic Design}{25}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}5\,V Auxiliary Supply}{25}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Synchronous Buck Power Stage}{26}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Component Sizing and Design Equations}{26}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Duty Cycle}{27}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Inductor}{27}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Switch Current Rating}{27}{subsection.3.5.3}%
+\contentsline {subsection}{\numberline {3.5.4}Output Capacitor}{27}{subsection.3.5.4}%
+\contentsline {subsection}{\numberline {3.5.5}Feedback Divider}{28}{subsection.3.5.5}%
+\contentsline {section}{\numberline {3.6}Sensor and Microcontroller Integration}{28}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Input Capacitor Bank}{28}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Pre-Design MATLAB/Simulink Analysis}{29}{section.3.8}%
+\contentsline {section}{\numberline {3.9}ANN Architecture and Training}{30}{section.3.9}%
+\contentsline {subsection}{\numberline {3.9.1}Network Topology}{30}{subsection.3.9.1}%
+\contentsline {subsection}{\numberline {3.9.2}Training Procedure}{31}{subsection.3.9.2}%
+\contentsline {subsection}{\numberline {3.9.3}Tracking Performance Comparison}{32}{subsection.3.9.3}%
+\contentsline {section}{\numberline {3.10}TinyML Deployment Pipeline}{32}{section.3.10}%
+\contentsline {section}{\numberline {3.11}PCB Layout and Pre-Fabrication}{33}{section.3.11}%
+\contentsline {section}{\numberline {3.12}Summary}{36}{section.3.12}%
+\contentsline {chapter}{\numberline {4}Hardware Implementation of MPPT Controller and Testing}{37}{chapter.4}%
+\contentsline {section}{\numberline {4.1}PCB Fabrication and Assembly}{38}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Prototype Hardware Setup}{38}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Sensor Calibration}{39}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Voltage Sensing}{40}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Current Sensing}{40}{subsection.4.3.2}%
+\contentsline {section}{\numberline {4.4}ANN Deployment on STM32}{41}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Model Conversion and Quantisation}{41}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Firmware Integration}{41}{subsection.4.4.2}%
+\contentsline {section}{\numberline {4.5}Experimental Test Setup}{41}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Indoor Test Configuration}{41}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Outdoor Test Configuration}{42}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Data Acquisition}{42}{subsection.4.5.3}%
+\contentsline {section}{\numberline {4.6}Summary}{43}{section.4.6}%
+\contentsline {chapter}{\numberline {5}Experimental Results and Performance Analysis}{44}{chapter.5}%
+\contentsline {section}{\numberline {5.1}ANN Training Results}{45}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Training and Validation Loss}{45}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Error Histogram on Test Partition}{45}{subsection.5.1.2}%
+\contentsline {subsection}{\numberline {5.1.3}Architecture Selection Comparison}{45}{subsection.5.1.3}%
+\contentsline {section}{\numberline {5.2}MPPT Tracking Performance}{46}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Tracking Performance at Different Times of Day}{46}{subsection.5.2.1}%
+\contentsline {section}{\numberline {5.3}Maximum Power Point Analysis}{47}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Voltage and Current at MPP}{47}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Tracking Efficiency}{48}{subsection.5.3.2}%
+\contentsline {section}{\numberline {5.4}Steady-State Oscillation Analysis}{49}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Battery Charging Performance}{50}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}State-of-Charge Comparison}{50}{subsection.5.5.1}%
+\contentsline {subsection}{\numberline {5.5.2}Charging Current and Power}{51}{subsection.5.5.2}%
+\contentsline {section}{\numberline {5.6}Converter Efficiency}{51}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Comparative Analysis of MPPT Techniques}{52}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Performance Analysis of ANN Based MPPT and P\&O MPPT}{52}{section.5.8}%
+\contentsline {subsection}{\numberline {5.8.1}Overall MPPT Performance Comparison}{53}{subsection.5.8.1}%
+\contentsline {subsection}{\numberline {5.8.2}Steady-State Performance Summary}{54}{subsection.5.8.2}%
+\contentsline {subsection}{\numberline {5.8.3}Startup Transient Response}{55}{subsection.5.8.3}%
+\contentsline {subsection}{\numberline {5.8.4}Battery State of Charge Analysis}{56}{subsection.5.8.4}%
+\contentsline {subsection}{\numberline {5.8.5}Output Power at Different Times of Day}{57}{subsection.5.8.5}%
+\contentsline {section}{\numberline {5.9}Result Discussion}{58}{section.5.9}%
+\contentsline {section}{\numberline {5.10}Discussion}{58}{section.5.10}%
+\contentsline {subsection}{\numberline {5.10.1}Superiority of ANN MPPT}{58}{subsection.5.10.1}%
+\contentsline {subsection}{\numberline {5.10.2}Impact on Battery Charging}{58}{subsection.5.10.2}%
+\contentsline {subsection}{\numberline {5.10.3}Limitations and Generalisability}{59}{subsection.5.10.3}%
+\contentsline {section}{\numberline {5.11}Smart Grid Integration}{59}{section.5.11}%
+\contentsline {subsection}{\numberline {5.11.1}Smart Grid Architecture}{59}{subsection.5.11.1}%
+\contentsline {section}{\numberline {5.12}State Machine Implementation}{60}{section.5.12}%
+\contentsline {subsection}{\numberline {5.12.1}Coulomb Counting for SoC Estimation}{61}{subsection.5.12.1}%
+\contentsline {section}{\numberline {5.13}Grid Interface Hardware}{61}{section.5.13}%
+\contentsline {subsection}{\numberline {5.13.1}Grid Import Path}{61}{subsection.5.13.1}%
+\contentsline {subsection}{\numberline {5.13.2}Grid Export Path}{61}{subsection.5.13.2}%
+\contentsline {section}{\numberline {5.14}Experimental Validation of Grid States}{62}{section.5.14}%
+\contentsline {subsection}{\numberline {5.14.1}State 1 Validation: ANN MPPT Charging}{62}{subsection.5.14.1}%
+\contentsline {subsection}{\numberline {5.14.2}State 2 Validation: Grid Import}{62}{subsection.5.14.2}%
+\contentsline {subsection}{\numberline {5.14.3}State 3 Validation: Grid Export}{62}{subsection.5.14.3}%
+\contentsline {subsection}{\numberline {5.14.4}State Transition Summary}{62}{subsection.5.14.4}%
+\contentsline {section}{\numberline {5.15}Discussion}{63}{section.5.15}%
+\contentsline {section}{\numberline {5.16}Summary}{63}{section.5.16}%
+\contentsline {chapter}{\numberline {6}Conclusions and Future Work}{64}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Conclusion}{65}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Future Work}{66}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Limitations}{67}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Key Achievements}{67}{section.6.4}%
+\contentsline {chapter}{\numberline {A}ANN Training Code and Dataset Details}{69}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Python Training Script Overview}{70}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Dataset Summary}{70}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Model Artifacts}{70}{section.A.3}%
+\contentsline {section}{\numberline {A.4}STM32 Firmware Control Loop (Pseudocode)}{71}{section.A.4}%
+\contentsline {chapter}{Bibliography}{73}{section.A.4}%

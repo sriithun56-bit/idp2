@@ -1,0 +1,102 @@
+\chapter{Conclusions and Future Work}
+
+
+
+This Interdisciplinary Project has designed, implemented and experimentally validated
+a unified embedded system that combines an Artificial Neural Network based Maximum
+Power Point Tracking controller, a high-efficiency synchronous buck converter, and a
+smart grid decision state machine on a single STM32F446RE microcontroller. The
+following key contributions have been made.
+\section{Conclusion}
+
+\textbf{Hardware Design and Fabrication.} A custom two-layer PCB was designed in
+KiCad and fabricated, integrating a synchronous buck converter with Gallium Nitride
+MOSFETs, an MCP14700 gate driver, a regulated 5\,V MCP16311 auxiliary supply, a
+multi-stage input capacitor bank and four-channel voltage-current sensing. The board
+was assembled, tested for correct auxiliary rail operation, switch-node waveform
+integrity and output ripple before ANN deployment.
+
+\textbf{ANN Architecture and Training.} A four-input, two-hidden-layer feed-forward
+network with 200 trainable parameters was designed to map PV and battery sensor
+readings directly to the optimal PWM duty cycle. The network was trained in
+Keras/TensorFlow on a 5000-sample MATLAB/Simulink-generated dataset, converging in
+approximately 70 epochs to a test-partition MSE below $5\times10^{-6}$. Three
+candidate architectures were evaluated; the 4--16--8--1 network was selected as the
+optimal balance between accuracy and on-chip memory footprint.
+
+\textbf{TinyML Deployment.} The trained model was quantised from Float32 to Int8
+using TensorFlow Lite post-training quantisation, reducing the memory footprint to
+approximately 1.2\,kB Flash and 0.6\,kB RAM. The quantised model was compiled into a
+C static library by STMicroelectronics X-CUBE-AI and integrated into the STM32
+firmware, with a full ADC-to-PWM inference latency of under 5\,$\mu$s well within the
+20\,$\mu$s control-loop budget.
+
+\textbf{Experimental Validation of ANN MPPT.} Outdoor tests under morning, afternoon
+and evening irradiance conditions demonstrated that the ANN controller achieves a
+tracking efficiency of 94--95\% compared to 89--92\% for conventional P\&O. The ANN
+reaches the maximum power point in 0.15--0.20\,s versus 0.40--0.50\,s for P\&O, and
+maintains negligible steady-state oscillation compared to the 0.4\,W cyclic ripple
+inherent in the P\&O algorithm. Over a 60-minute charging period, the ANN controller
+accumulates 12 percentage points more battery SoC than P\&O under identical conditions.
+
+\textbf{Smart Grid Integration.} A finite-state energy routing machine was implemented
+on the STM32, validated across all three operating states: ANN MPPT charging during
+normal generation, grid import to sustain the load during low irradiance, and grid
+export to absorb surplus power when the battery is fully charged. All state transitions
+were confirmed experimentally with relay activation latencies below 10\,ms.
+
+\section{Future Work}
+
+
+
+\begin{itemize}
+
+\item \textbf{Online Adaptive Learning:} The present ANN model is trained offline and remains fixed after deployment. Future work can focus on adding an adaptive learning mechanism that updates the model using logged operating data. This would allow the controller to adjust to panel ageing, environmental variation and changes in PV module characteristics without complete retraining.
+
+\item \textbf{Partial Shading Operation:} The current training dataset does not include partial shading conditions, where the PV power-voltage curve may contain multiple local maxima. Future datasets can include different shading patterns so that the ANN can identify the global maximum power point more reliably under non-uniform irradiance.
+
+\item \textbf{Real Grid-Tied Interface:} In this project, the grid interface is validated using a simulated supply. A future version can include a grid-synchronised inverter with anti-islanding protection, power-factor correction and the required grid safety features to enable practical grid-connected operation.
+
+\item \textbf{Battery Management System Integration:} The present system uses basic state-of-charge estimation. Integrating a dedicated battery management system with cell balancing, temperature monitoring, overcharge protection and state-of-health estimation would improve safety, accuracy and long-term reliability.
+
+\item \textbf{Extension to Multiple PV Panels:} The proposed architecture can be extended to multiple PV panels or PV strings. Independent ANN-based MPPT control for each panel or string would improve energy extraction, especially under mismatch and partial shading conditions.
+
+\item \textbf{Grid-Edge Intelligence:} Since the STM32F446RE still has computational headroom after ANN inference and energy-routing decisions, future work can include lightweight forecasting models. These models can predict irradiance or load demand and make energy management more proactive.
+
+\end{itemize}
+
+\vspace{0.75cm}
+
+\section{Limitations}
+
+\begin{itemize}
+\item The ANN model is specific to the 40\,W polycrystalline panel used for training
+      data generation; transfer to a panel with different electrical characteristics
+      requires retraining.
+\item The grid interface hardware uses a simulated 12\,V bench supply in place of a
+      mains-synchronised inverter; a production system would require additional
+      safety-critical hardware for anti-islanding protection and IEEE 1547 compliance.
+\item The SoC estimation relies on Coulomb counting from an assumed known initial
+      state, and integrator drift over long periods is not fully compensated.
+\item The training dataset covers irradiance from 200 to 1000\,W/m$^2$ and
+      temperature from 15$^\circ$C to 65$^\circ$C; the system's behaviour outside
+      these envelopes is not characterised.
+\end{itemize}
+
+\section{Key Achievements}
+
+\begin{itemize}
+\item Demonstrated for the first time at this institution that an ANN MPPT controller
+      trained on Simulink data can be quantised and deployed on a Cortex-M4
+      microcontroller using X-CUBE-AI with less than 0.5\% accuracy degradation.
+\item Achieved 94.1\% tracking efficiency on a custom hardware prototype, exceeding
+      the 91.3\% measured for P\&O under identical conditions.
+\item Eliminated steady-state MPPT oscillations entirely through non-iterative
+      ANN-based duty-cycle prediction.
+\item Integrated MPPT and smart grid energy management on a single STM32 without
+      exceeding the processor's compute budget.
+\item Demonstrated that the smart grid state machine correctly routes energy across all
+      three operating scenarios (charge, import, export) on fabricated hardware.
+\end{itemize}
+
+

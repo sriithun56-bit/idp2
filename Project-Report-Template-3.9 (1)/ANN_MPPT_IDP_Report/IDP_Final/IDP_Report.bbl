@@ -1,0 +1,489 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated as
+% required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+\datalist[entry]{none/global//global/global/global}
+  \entry{esram2007}{article}{}{}
+    \name{author}{2}{}{%
+      {{hash=ET}{%
+         family={Esram},
+         familyi={E\bibinitperiod},
+         given={Trishan},
+         giveni={T\bibinitperiod},
+      }}%
+      {{hash=CPL}{%
+         family={Chapman},
+         familyi={C\bibinitperiod},
+         given={Patrick\bibnamedelima L.},
+         giveni={P\bibinitperiod\bibinitdelim L\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{ETCPL1}
+    \strng{fullhash}{ETCPL1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{2}
+    \field{pages}{439\bibrangedash 449}
+    \field{title}{Comparison of Photovoltaic Array Maximum Power Point Tracking Techniques}
+    \field{volume}{22}
+    \field{journaltitle}{IEEE Transactions on Energy Conversion}
+    \field{year}{2007}
+  \endentry
+
+  \entry{femia2005}{article}{}{}
+    \name{author}{4}{}{%
+      {{hash=FN}{%
+         family={Femia},
+         familyi={F\bibinitperiod},
+         given={Nicola},
+         giveni={N\bibinitperiod},
+      }}%
+      {{hash=PG}{%
+         family={Petrone},
+         familyi={P\bibinitperiod},
+         given={Giovanni},
+         giveni={G\bibinitperiod},
+      }}%
+      {{hash=SG}{%
+         family={Spagnuolo},
+         familyi={S\bibinitperiod},
+         given={Giovanni},
+         giveni={G\bibinitperiod},
+      }}%
+      {{hash=VM}{%
+         family={Vitelli},
+         familyi={V\bibinitperiod},
+         given={Massimo},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{FN+1}
+    \strng{fullhash}{FNPGSGVM1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{4}
+    \field{pages}{963\bibrangedash 973}
+    \field{title}{Optimization of Perturb and Observe Maximum Power Point Tracking Method}
+    \field{volume}{20}
+    \field{journaltitle}{IEEE Transactions on Power Electronics}
+    \field{year}{2005}
+  \endentry
+
+  \entry{kahani2023}{article}{}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=KR}{%
+         family={Kahani},
+         familyi={K\bibinitperiod},
+         given={Rasool},
+         giveni={R\bibinitperiod},
+      }}%
+    }
+    \strng{namehash}{KR+1}
+    \strng{fullhash}{KR+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{Improved {P\&O} {MPPT} Algorithm}
+    \field{journaltitle}{Journal of Modern Power Systems and Clean Energy}
+    \field{year}{2023}
+  \endentry
+
+  \entry{danandeh2018}{article}{}{}
+    \name{author}{2}{}{%
+      {{hash=DMA}{%
+         family={Danandeh},
+         familyi={D\bibinitperiod},
+         given={M.\bibnamedelima A.},
+         giveni={M\bibinitperiod\bibinitdelim A\bibinitperiod},
+      }}%
+      {{hash=MSMM}{%
+         family={Mousavi},
+         familyi={M\bibinitperiod},
+         given={S.\bibnamedelima M.\bibnamedelima M.},
+         giveni={S\bibinitperiod\bibinitdelim M\bibinitperiod\bibinitdelim M\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Elsevier}%
+    }
+    \strng{namehash}{DMAMSMM1}
+    \strng{fullhash}{DMAMSMM1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{pages}{2743\bibrangedash 2767}
+    \field{title}{Comparative and Comprehensive Review of Maximum Power Point Tracking Methods for {PV} Cells}
+    \field{volume}{82}
+    \field{journaltitle}{Renewable and Sustainable Energy Reviews}
+    \field{year}{2018}
+  \endentry
+
+  \entry{rai2011}{article}{}{}
+    \name{author}{4}{}{%
+      {{hash=RAK}{%
+         family={Rai},
+         familyi={R\bibinitperiod},
+         given={Anil\bibnamedelima K.},
+         giveni={A\bibinitperiod\bibinitdelim K\bibinitperiod},
+      }}%
+      {{hash=KND}{%
+         family={Kaushika},
+         familyi={K\bibinitperiod},
+         given={N.\bibnamedelima D.},
+         giveni={N\bibinitperiod\bibinitdelim D\bibinitperiod},
+      }}%
+      {{hash=SB}{%
+         family={Singh},
+         familyi={S\bibinitperiod},
+         given={Bhupal},
+         giveni={B\bibinitperiod},
+      }}%
+      {{hash=AN}{%
+         family={Agarwal},
+         familyi={A\bibinitperiod},
+         given={Niti},
+         giveni={N\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {Elsevier}%
+    }
+    \strng{namehash}{RAK+1}
+    \strng{fullhash}{RAKKNDSBAN1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{2}
+    \field{pages}{773\bibrangedash 778}
+    \field{title}{Simulation Model of {ANN}-Based Maximum Power Point Tracking Controller for Solar {PV} System}
+    \field{volume}{95}
+    \field{journaltitle}{Solar Energy Materials and Solar Cells}
+    \field{year}{2011}
+  \endentry
+
+  \entry{qais2020}{article}{}{}
+    \name{author}{3}{}{%
+      {{hash=QMH}{%
+         family={Qais},
+         familyi={Q\bibinitperiod},
+         given={Mohammed\bibnamedelima H.},
+         giveni={M\bibinitperiod\bibinitdelim H\bibinitperiod},
+      }}%
+      {{hash=HHM}{%
+         family={Hasanien},
+         familyi={H\bibinitperiod},
+         given={Hany\bibnamedelima M.},
+         giveni={H\bibinitperiod\bibinitdelim M\bibinitperiod},
+      }}%
+      {{hash=AS}{%
+         family={Alghuwainem},
+         familyi={A\bibinitperiod},
+         given={Saad},
+         giveni={S\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{QMH+1}
+    \strng{fullhash}{QMHHHMAS1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{pages}{58253\bibrangedash 58263}
+    \field{title}{Enhanced Artificial Neural Network for {MPPT} of Partial Shaded {PV} Systems Based on Experimental Dataset}
+    \field{volume}{8}
+    \field{journaltitle}{IEEE Access}
+    \field{year}{2020}
+  \endentry
+
+  \entry{hassan2024}{inproceedings}{}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=HF}{%
+         family={Hassan},
+         familyi={H\bibinitperiod},
+         given={Faizan},
+         giveni={F\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{HF+1}
+    \strng{fullhash}{HF+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Proceedings of IEEE IVIT 2024}
+    \field{title}{{ANN}-Based Controller for Partial Shading in On-Grid {PV} System}
+    \field{year}{2024}
+  \endentry
+
+  \entry{rahiman2024}{inproceedings}{}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=RBA}{%
+         family={Rahiman},
+         familyi={R\bibinitperiod},
+         given={Blessy\bibnamedelima A.},
+         giveni={B\bibinitperiod\bibinitdelim A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{RBA+1}
+    \strng{fullhash}{RBA+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Proceedings of IEEE RAEEUCCI 2024}
+    \field{title}{Improved {ANN} {MPPT} for {PV} Grid System}
+    \field{year}{2024}
+  \endentry
+
+  \entry{nath2025}{inproceedings}{}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=NA}{%
+         family={Nath},
+         familyi={N\bibinitperiod},
+         given={Aakash},
+         giveni={A\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{NA+1}
+    \strng{fullhash}{NA+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Proceedings of IEEE SEFET 2025}
+    \field{title}{A Fast and Efficient {MPPT} Method Using Deep Neural Network}
+    \field{year}{2025}
+  \endentry
+
+  \entry{pavan2024}{inproceedings}{}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=PKM}{%
+         family={Pavan\bibnamedelima Kumar},
+         familyi={P\bibinitperiod\bibinitdelim K\bibinitperiod},
+         given={M.},
+         giveni={M\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{PKM+1}
+    \strng{fullhash}{PKM+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Proceedings of IEEE PIICON 2024}
+    \field{title}{Comparative Analysis of {MPPT} Controllers ({P\&O}, {IC}, {ANN})}
+    \field{year}{2024}
+  \endentry
+
+  \entry{shyam2023}{inproceedings}{}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=SS}{%
+         family={Shyam},
+         familyi={S\bibinitperiod},
+         given={Swaroop},
+         giveni={S\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{SS+1}
+    \strng{fullhash}{SS+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Proceedings of IEEE SEFET 2023}
+    \field{title}{{ANN}-Based {MPPT} Algorithm in {PV} Application}
+    \field{year}{2023}
+  \endentry
+
+  \entry{dhir2025}{inproceedings}{}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=DR}{%
+         family={Dhir},
+         familyi={D\bibinitperiod},
+         given={Rachna},
+         giveni={R\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{DR+1}
+    \strng{fullhash}{DR+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{booktitle}{Proceedings of IEEE SETCOM 2025}
+    \field{title}{Comparative Assessment of {MPPT} Techniques}
+    \field{year}{2025}
+  \endentry
+
+  \entry{gao2023}{article}{}{}
+    \true{moreauthor}
+    \true{morelabelname}
+    \name{author}{1}{}{%
+      {{hash=GY}{%
+         family={Gao},
+         familyi={G\bibinitperiod},
+         given={Yuan},
+         giveni={Y\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{GY+1}
+    \strng{fullhash}{GY+1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{title}{{AI} Techniques for Power Converter Control: An Overview}
+    \field{journaltitle}{IEEE Open Journal of Industry Applications}
+    \field{year}{2023}
+  \endentry
+
+  \entry{lidow2015}{article}{}{}
+    \name{author}{4}{}{%
+      {{hash=LA}{%
+         family={Lidow},
+         familyi={L\bibinitperiod},
+         given={Alex},
+         giveni={A\bibinitperiod},
+      }}%
+      {{hash=SJ}{%
+         family={Strydom},
+         familyi={S\bibinitperiod},
+         given={Johan},
+         giveni={J\bibinitperiod},
+      }}%
+      {{hash=dRM}{%
+         prefix={de},
+         prefixi={d\bibinitperiod},
+         family={Rooij},
+         familyi={R\bibinitperiod},
+         given={Michael},
+         giveni={M\bibinitperiod},
+      }}%
+      {{hash=RD}{%
+         family={Reusch},
+         familyi={R\bibinitperiod},
+         given={David},
+         giveni={D\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{LA+1}
+    \strng{fullhash}{LASJRMdRD1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{6}
+    \field{pages}{1\bibrangedash 14}
+    \field{title}{{GaN} Transistors for Efficient Power Conversion}
+    \field{volume}{103}
+    \field{journaltitle}{Proceedings of the IEEE}
+    \field{year}{2015}
+  \endentry
+
+  \entry{jones2016}{article}{}{}
+    \name{author}{3}{}{%
+      {{hash=JEA}{%
+         family={Jones},
+         familyi={J\bibinitperiod},
+         given={Edward\bibnamedelima A.},
+         giveni={E\bibinitperiod\bibinitdelim A\bibinitperiod},
+      }}%
+      {{hash=WFF}{%
+         family={Wang},
+         familyi={W\bibinitperiod},
+         given={Fred\bibnamedelima F.},
+         giveni={F\bibinitperiod\bibinitdelim F\bibinitperiod},
+      }}%
+      {{hash=CD}{%
+         family={Costinett},
+         familyi={C\bibinitperiod},
+         given={Daniel},
+         giveni={D\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{JEA+1}
+    \strng{fullhash}{JEAWFFCD1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{3}
+    \field{pages}{707\bibrangedash 719}
+    \field{title}{Review of Commercial {GaN} Power Devices and {GaN}-Based Converter Design Challenges}
+    \field{volume}{4}
+    \field{journaltitle}{IEEE Journal of Emerging and Selected Topics in Power Electronics}
+    \field{year}{2016}
+  \endentry
+
+  \entry{reusch2014}{article}{}{}
+    \name{author}{2}{}{%
+      {{hash=RD}{%
+         family={Reusch},
+         familyi={R\bibinitperiod},
+         given={David},
+         giveni={D\bibinitperiod},
+      }}%
+      {{hash=SJ}{%
+         family={Strydom},
+         familyi={S\bibinitperiod},
+         given={Johan},
+         giveni={J\bibinitperiod},
+      }}%
+    }
+    \list{publisher}{1}{%
+      {IEEE}%
+    }
+    \strng{namehash}{RDSJ1}
+    \strng{fullhash}{RDSJ1}
+    \field{labelnamesource}{author}
+    \field{labeltitlesource}{title}
+    \field{number}{4}
+    \field{pages}{2008\bibrangedash 2015}
+    \field{title}{Understanding the Effect of {PCB} Layout on Circuit Performance in a High-Frequency {GaN}-Based Point of Load Converter}
+    \field{volume}{29}
+    \field{journaltitle}{IEEE Transactions on Power Electronics}
+    \field{year}{2014}
+  \endentry
+\enddatalist
+\endinput

@@ -1,0 +1,268 @@
+\chapter{Design of the ANN-MPPT System}
+
+The system designed in this project comprises a synchronous buck converter, a regulated auxiliary supply, on-board voltage and current sensing, a microcontroller hosting both an artificial neural network MPPT controller and a smart grid decision state machine, and a battery interface. This chapter presents the design from the top down. The high-level system block diagram is introduced first, followed by the smart grid decision logic that runs alongside the MPPT loop. The schematic-level design is then developed in three blocks: the 5\,V auxiliary supply, the synchronous buck power stage with its component sizing equations, and the sensor and microcontroller integration including the input capacitor bank. A MATLAB/Simulink pre-design model is described next, used both to validate the converter parameters and to generate training data for the network. The ANN architecture and the TinyML deployment pipeline are then presented in detail. The chapter closes with the PCB routing strategy and the 3D model of the fabricated board.
+
+\section{Specifications for the Design}
+The converter and controller are sized for a small-scale photovoltaic charging application typical of laboratory and educational solar setups. The target operating envelope is summarised in Table \ref{tab:specs}.
+
+\begin{table}[htb]
+\centering
+\caption{Target design specifications for the ANN-MPPT converter.}
+\label{tab:specs}
+\begin{tabular}{p{6cm} p{6cm}}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+PV input voltage range & 21--18\,V \\
+Battery output voltage & 12.5--13.6\,V \\
+Maximum output current & 3\,A \\
+Switching frequency & 50\,kHz \\
+Auxiliary supply for gate driver and MCU & 5\,V regulated \\
+Microcontroller & STM32F446RE (Cortex-M4 at 180\,MHz) \\
+Power stage devices & Gallium Nitride MOSFETs in synchronous configuration \\
+Gate driver & MCP14700 synchronous driver \\
+Input bulk capacitance & $\geq 100\,\mu$F (split into 22\,$\mu$F + 100\,$\mu$F bank) \\
+Target steady-state output ripple & $\leq 50$\,mV \\
+\hline
+\end{tabular}
+\end{table}
+
+The controller specifications follow from the algorithmic requirements. The ANN must execute one inference per control cycle within a window short enough to update the PWM duty cycle without introducing audible jitter; for the chosen 50\,kHz switching frequency, the control loop period is 20\,$\mu$s and the ANN inference is expected to occupy a small fraction of this window. The smart grid state machine runs on a slower outer loop, sampling at approximately 1\,kHz, which is fast enough to respond to changes in irradiance or battery state without competing with the MPPT loop for compute time.
+
+\section{System Block Diagram}
+The complete system architecture is shown in Figure \ref{fig:sys_block}. Sunlight is converted by the solar PV module into a DC voltage and current that are sensed and routed through the synchronous buck converter to the battery and load. The same battery node is connected through a simulated grid interface to allow bidirectional energy flow. Voltage and current sensors are placed on both the PV side and the battery side, providing four analog signals to the microcontroller. The STM32F446RE hosts two parallel software entities: the TinyML ANN that maps the sensed signals to the converter duty cycle, and the smart grid decision state machine that governs energy routing.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/system_block}
+\caption{Block diagram of the proposed AI-based smart energy management system.}
+\label{fig:sys_block}
+\end{figure}
+
+The sensing strategy uses four analog channels rather than the two used in the prior Experiential Learning project. Sensing the battery voltage and current alongside the PV voltage and current allows the ANN to incorporate the load condition into its duty-cycle prediction, which is necessary for accurate tracking when the battery voltage varies across the charging cycle.
+
+\section{Smart Grid Decision State Machine}
+A finite state machine running on the STM32 governs the high-level energy routing of the system. The state machine, shown in Figure \ref{fig:fsm}, samples the PV power $P_{pv}$, the battery state of charge SOC and the load demand $P_{load}$, and selects one of three operating states.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/fsm}
+\caption{Smart grid decision state machine.}
+\label{fig:fsm}
+\end{figure}
+
+\textbf{State 1: ANN MPPT - Charge Battery.} When the PV power is sufficient to meet the load demand and the battery is not full, the system operates the ANN MPPT to extract maximum power from the panel and uses the surplus to charge the battery. This is the nominal daytime operating state.
+
+\textbf{State 2: Grid Import.} When the PV power is insufficient (low irradiance, dawn or dusk, heavy cloud), the system disables the MPPT loop and draws supplementary power from the grid to meet the load demand. The synchronous buck converter remains in regulated output mode, controlled by a feedback loop on the battery side rather than by the ANN.
+
+\textbf{State 3: Grid Export.} When the PV power exceeds the load demand and the battery is fully charged, the system continues to track the MPP but routes the surplus power back to the grid rather than dissipating it. This is the state in which the system most directly addresses the no-grid-awareness gap identified in Chapter~1.
+
+The decisions between states are made by simple threshold comparisons on the sensed quantities, with hysteresis applied to prevent rapid state oscillation near the boundaries. The state machine implementation, the grid-side hardware and the experimental validation of the routing logic are scheduled for the next phase of the project and are not covered in this report.
+
+\section{Schematic Design}
+The schematic, shown in Figure \ref{fig:schematic}, is built around three subcircuits: the 5\,V auxiliary supply at the top left, the synchronous buck power stage in the centre, and the sensor and connector interface at the bottom and right.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/schematic_full}
+\caption{Final schematic of the proposed system}
+\label{fig:schematic}
+\end{figure}
+
+\subsection{5\,V Auxiliary Supply}
+The 5\,V rail provides power to the MCP14700 gate driver and to the STM32 microcontroller. The supply is generated from the unregulated PV input by an MCP16311 high-efficiency buck regulator. The detail of this stage is shown in Figure \ref{fig:supply_5v}.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/supply_5v}
+\caption{5\,V auxiliary supply based on the MCP16311 buck regulator.}
+\label{fig:supply_5v}
+\end{figure}
+
+The circuit consists of an input protection stage with a series fuse and a transient voltage suppressor, followed by the buck regulator with its boot capacitor, output inductor and dual-stage LC filter. A resistive feedback divider sets the output voltage to 5\,V using the regulator's internal reference. This stage is electrically separate from the main power converter so that the gate driver and microcontroller continue to be powered correctly even during transients on the main power loop.
+
+\subsection{Synchronous Buck Power Stage}
+The main power conversion stage is the synchronous buck shown in Figure \ref{fig:buck_stage}. Two GaN power MOSFETs are arranged in a standard high-side and low-side configuration, with their gates driven by the MCP14700 synchronous gate driver. The driver receives complementary PWM signals from the STM32, generates the dead-time internally to prevent shoot-through, and applies the appropriately referenced gate drive to each MOSFET.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/buck_stage}
+\caption{Synchronous buck converter power stage.}
+\label{fig:buck_stage}
+\end{figure}
+
+The output of the half-bridge feeds the LC output filter, which presents the smoothed DC output to the battery. A flyback diode and a TVS diode are placed across the output for protection against load-side transients. The duty cycle supplied by the ANN MPPT controller regulates the PV operating point through this stage.
+
+\section{Component Sizing and Design Equations}
+The power-stage component values are derived from the standard buck-converter design equations introduced in Chapter~2.
+
+\subsection{Duty Cycle}
+The nominal duty cycle is set by the ratio of output to input voltage, scaled by the assumed converter efficiency
+\begin{equation}
+D = \frac{V_{out}}{V_{in(max)} \cdot \eta}
+\end{equation}
+With $V_{out} = 13$\,V, $V_{in(max)} = 18$\,V and an assumed efficiency $\eta = 0.92$, the maximum duty cycle is approximately 0.78.
+
+\subsection{Inductor}
+The inductor ripple current is chosen at 30\% of the maximum output current, giving $\Delta I_L = 0.9$\,A. Substituting into Equation \eqref{eq:inductance} of Chapter~2 with $f_{sw} = 50$\,kHz yields a required inductance of approximately 100\,$\mu$H. A standard 100\,$\mu$H power inductor with sufficient saturation current rating was selected. The actual ripple current is verified using
+\begin{equation}
+\Delta I_L = \frac{(V_{in(max)} - V_{out}) \cdot D}{f_{sw} \cdot L}
+\end{equation}
+which evaluates to approximately 0.78\,A, comfortably within the design ripple budget.
+
+\subsection{Switch Current Rating}
+The peak switch current includes the DC load component plus half the AC ripple
+\begin{equation}
+I_{SW(max)} = I_{out(max)} + \frac{\Delta I_L}{2}
+\end{equation}
+which evaluates to approximately 3.4\,A. The selected GaN devices have ample margin above this value.
+
+\subsection{Output Capacitor}
+For a target steady-state output ripple of 50\,mV, the minimum output capacitance from Equation \eqref{eq:cap_ripple} of Chapter~2 is approximately 47\,$\mu$F. A bank of low-ESR ceramic capacitors totalling 470\,$\mu$F was selected to provide additional headroom for transient overshoot and to allow for parts tolerance. The Equivalent Series Resistance (ESR) of the capacitor contributes additionally to the ripple through
+\begin{equation}
+\Delta V_{out(ESR)} = ESR \cdot \Delta I_L
+\end{equation}
+and low-ESR ceramic parts were chosen specifically to make this term negligible.
+
+\subsection{Feedback Divider}
+The output voltage is sampled by a resistive divider feeding an STM32 ADC channel. The divider current is set to at least 100 times the ADC bias current to ensure noise immunity, and the resistor values are then derived from the desired sample voltage at the ADC. The values used on the board are listed in the bill of materials accompanying the schematic.
+
+\section{Sensor and Microcontroller Integration}
+The sensor interface is shown in Figure \ref{fig:sensors}. Four analog channels feed the STM32 ADC: the PV voltage, the PV current, the battery voltage and the battery current. The voltage signals are derived from resistive dividers that scale the panel and battery voltages into the 0--3.3\,V range of the ADC. The current signals are derived from low-side current shunts whose differential voltages are amplified by op-amp current sensors and then routed to dedicated ADC channels.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/sensor_interface}
+\caption{Sensor and STM32 microcontroller interface.}
+\label{fig:sensors}
+\end{figure}
+
+The STM32F446RE is mounted on a separate development board and connected to the main PCB through pin headers. This separation simplifies firmware development and re-flashing during the design cycle, at the cost of a small additional inductance in the gate-drive paths. The PCB connectors expose the four analog inputs, the two complementary PWM outputs to the gate driver, the 5\,V auxiliary rail and the ground return.
+
+\section{Input Capacitor Bank}
+A capacitor bank at the PV input, shown in Figure \ref{fig:cap_bank}, provides bulk energy storage and high-frequency decoupling for the buck stage. The bank consists of three 22\,$\mu$F ceramic capacitors in parallel for high-frequency decoupling, supplemented by a 100\,$\mu$F electrolytic capacitor for bulk storage.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.65\textwidth]{Figures/cap_bank}
+\caption{Input capacitor bank of the proposed buck converter.}
+\label{fig:cap_bank}
+\end{figure}
+
+The combination addresses two distinct failure modes. The ceramic capacitors source the high-frequency switching current pulses drawn by the buck inductor, preventing these pulses from being reflected back to the panel as voltage ripple. The bulk electrolytic provides a low-frequency reservoir that stabilises the panel operating point during MPPT perturbations and during the brief transients associated with state changes in the smart grid logic. Together they suppress voltage ripple at the PV terminal, which is essential because the MPPT algorithm depends on a clean voltage measurement to compute the operating power accurately.
+
+\section{Pre-Design MATLAB/Simulink Analysis}
+Before fabrication, a complete model of the PV module, the synchronous buck converter and the battery was assembled in MATLAB/Simulink. The model serves three purposes. First, it validates the analytically derived component values against simulated converter waveforms, confirming that the inductor ripple, output ripple and switch peak current are all within their design budgets. Second, it generates synthetic training data for the ANN by sweeping irradiance from 200 to 1000\,W/m$^2$ in steps of 50\,W/m$^2$ and temperature from 15$^\circ$C to 65$^\circ$C, recording the duty cycle that maximises the converter output power at each operating point. Third, it allows the converter response to step changes in irradiance to be compared between a P\&O reference controller and the proposed ANN controller before committing to firmware development.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=1\textwidth]{Figures/matlab_model}
+\caption{MATLAB/Simulink model of the proposed MPPT system.}
+\label{fig:matlab}
+\end{figure}
+
+The Simulink schematic, shown in Figure \ref{fig:matlab}, uses the standard PV cell block configured for the panel parameters used in the prototype, the SimPowerSystems power library blocks for the buck converter, and a battery model with state-of-charge feedback. The DutyRatio block represents the controller under test and is swappable between the P\&O reference and the trained ANN, allowing both controllers to be evaluated against identical environmental inputs.
+
+\section{ANN Architecture and Training}
+The proposed network is a feed-forward Multi-Layer Perceptron designed to balance inference accuracy against the limited memory of the STM32F446RE.
+
+\subsection{Network Topology}
+The network has four inputs corresponding to the normalised PV voltage, PV current, battery voltage and battery current. Two hidden layers of widths 16 and 8 follow, both with ReLU activation. A single output neuron with linear activation produces the predicted duty cycle. The architecture is summarised in Table \ref{tab:ann}.
+
+\begin{table}[htb]
+\centering
+\caption{ANN architecture summary.}
+\label{tab:ann}
+\begin{tabular}{p{3cm} p{2.5cm} p{3cm} p{3cm}}
+\hline
+\textbf{Layer} & \textbf{Neurons} & \textbf{Activation} & \textbf{Inputs} \\
+\hline
+Input & 5 & --- & $V_{pv}, I_{pv}, V_{bat}, I_{bat}$ \\
+Hidden 1 & 16 & ReLU & 4 \\
+Hidden 2 & 8 & ReLU & 16 \\
+Output & 1 & Linear & 8 \\
+\hline
+\end{tabular}
+\end{table}
+
+The total parameter count is approximately
+\begin{equation}
+4 \times 16 + 16 \times 8 + 8 \times 1 = 200 \text{ weights}
+\end{equation}
+plus a small number of bias terms. After 8-bit quantisation, the total memory footprint is on the order of 250 bytes, which fits trivially in the on-chip flash and RAM of the STM32F446RE.
+
+\subsection{Training Procedure}
+The network was built and trained in Python using the Keras and TensorFlow frameworks. The dataset, generated from the MATLAB/Simulink sweep described in the previous section, was split into training (70\%), validation (15\%) and test (15\%) partitions. Inputs and outputs were normalised to $[0, 1]$ using min-max scaling. The Adam optimiser with a learning rate of $10^{-3}$ was used to minimise the Mean Squared Error loss. An early-stopping criterion monitored the validation loss and halted training when no improvement was observed for 20 consecutive epochs, with training converging in approximately 70 epochs. The training and validation loss curves are shown in Figure \ref{fig:training}.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/training_loss}
+\caption{Training and validation loss of the proposed ANN model.}
+\label{fig:training}
+\end{figure}
+
+The error histogram on the test partition, shown in Figure \ref{fig:err_hist}, is centred on zero with a small standard deviation, confirming that the trained network predicts the optimal duty cycle without systematic bias.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.75\textwidth]{Figures/error_histogram}
+\caption{Error histogram of the trained ANN MPPT model.}
+\label{fig:err_hist}
+\end{figure}
+
+\subsection{Tracking Performance Comparison}
+Three candidate architectures of varying width were compared in simulation against the ground-truth optimal duty cycle under a fixed irradiance of 1000\,W/m$^2$. The 4--16--8--1 architecture used in this project produced the fastest convergence to the maximum power point relative to the smaller and larger candidates, while keeping the parameter count within the on-chip memory budget. The comparison, shown in Figure \ref{fig:tracking}, justifies the chosen architecture as a balanced design point.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/ann_tracking}
+\caption{Performance comparison of candidate ANN architectures.}
+\label{fig:tracking}
+\end{figure}
+
+\section{TinyML Deployment Pipeline}
+The deployment pipeline takes the trained Keras model and produces a C static library that runs on the STM32F446RE. The pipeline consists of four stages, summarised in Figure \ref{fig:tinyml}.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/tiny_pipeline}
+\caption{TinyML deployment pipeline from ANN training to STM32 inference.}
+\label{fig:tinyml}
+\end{figure}
+
+\textbf{Stage 1: Training.} The Keras model is trained as described in the preceding section.
+
+\textbf{Stage 2: Post-Training Quantisation.} The 32-bit floating-point weights and activations are converted to 8-bit signed integers using TensorFlow Lite's post-training quantisation. The accuracy loss is measured on the test set and confirmed to be less than 0.5\%. The memory footprint reduces by approximately 75\%.
+
+\textbf{Stage 3: X-CUBE-AI Conversion.} The quantised model is imported into the STMicroelectronics X-CUBE-AI tool, which compiles it into a C static library with an inference API specifically optimised for the Cortex-M4 with FPU. The generated library exposes initialisation, input-buffer, inference and output-buffer functions that integrate cleanly with the main control loop.
+
+\textbf{Stage 4: STM32 Inference.} During operation, the STM32 ADC samples the four sensor channels at the control-loop rate. The samples are scaled to the same min-max range used during training, written to the inference input buffer, and the network is invoked. The predicted duty cycle is read from the output buffer and written directly to the timer compare register that generates the PWM. The total latency from ADC trigger to PWM update is well within the 20\,$\mu$s control-loop budget.
+
+\section{PCB Layout and Pre-Fabrication}
+The schematic was implemented as a custom two-layer PCB in KiCad. Layout decisions were guided by two priorities specific to a high-frequency synchronous buck: minimisation of the gate-drive loop and minimisation of the power-loop area between the input capacitors, the high-side switch, the low-side switch and the inductor. Both loops contribute parasitic inductance that, at the switching speeds typical of GaN devices, produces voltage overshoot and ringing on the switch nodes.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/pcb_routing}
+\caption{Pre-fabrication PCB routing with complete and front-layer views.}
+\label{fig:pcb_routing}
+\end{figure}
+
+The routing, shown in Figure \ref{fig:pcb_routing}, places the input capacitor bank immediately adjacent to the high-side switch to minimise the power-loop area. The MCP14700 gate driver is placed close to the two MOSFETs, with short, direct gate traces to keep the gate-loop inductance low. The output inductor is positioned next to the low-side switch with a wide, short trace to the inductor input pin. The output filter capacitors and the battery connector occupy the right half of the board, well separated from the noisy switch node. Sensor signal traces are routed on the bottom layer with a continuous ground reference to suppress switching pickup.
+
+A 3D model of the assembled board was generated from the KiCad layout to verify mechanical clearances, connector accessibility and the absence of footprint errors before sending the design out for fabrication. Both the top view and an angled view of the model are shown in Figure \ref{fig:pcb_3d}.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/pcb_3d}
+\caption{3D model of the proposed PCB.}
+\label{fig:pcb_3d}
+\end{figure}
+
+The 3D inspection confirmed that the screw-terminal connectors for the PV input and battery output are accessible from the board edge, the inductor and bulk capacitor heights are within the enclosure budget, and the MOSFET tab orientations leave room for the heat-sinks. With these checks complete, the design files were exported and submitted for fabrication.
+
+\vspace{0.75cm}
+\newpage
+\section{Summary}
+
+This chapter has presented the complete system design from the high-level block diagram down to the PCB routing and 3D model. The synchronous buck converter has been sized analytically using the design equations developed in Chapter~2 and validated against a MATLAB/Simulink model. The auxiliary supply, gate driver, sensor interface and capacitor bank have been integrated into a single custom PCB. The ANN architecture has been chosen to balance accuracy against the on-chip memory budget, and the TinyML pipeline that compresses and deploys the trained network onto the STM32F446RE has been described in detail. The smart grid decision state machine has been specified at the algorithmic level. The hardware implementation of the smart grid grid-side circuit, the deployment of the trained network onto the fabricated board and the experimental validation of the full system against the conventional P\&O baseline are scheduled for the next phase of the project and will be reported in the subsequent chapters.

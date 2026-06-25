@@ -1,0 +1,138 @@
+\documentclass[12pt,oneside,a4paper]{book}
+
+\input{./AuxFiles/Packages}
+
+\title{Artificial Neural Network-Based MPPT Integrated with Smart Grid for Adaptive Energy Management}
+\subCode{XX357P}
+\Department[ECE]{Electronics and Communication Engineering}
+\academicYear{2025-26}
+
+\IDPProject
+
+%\pgProgram%
+\MastersIn[M.Tech]{Master of Technology}
+\pgProgramName{VLSI Design \& Embedded Systems}
+
+\stuNameA{Raghavendra}
+\stuUSNA{1RV23EC115}
+\stuNameB{Riithun S}
+\stuUSNB{1RV23EC119}
+\stuNameC{Saket Marathe}
+\stuUSNC{1RV23CS213}
+\stuNameD{Mohammed Taha}
+\stuUSND{1RV24CS413}
+
+\guideNameA{Dr. Sushmita Sarkar}
+\guideDesignationA{Assistant Professor}
+\guideDeptA[EEE]{Electronics and Communication Engineering}
+\guideOrgA{RV College of Engineering}
+
+\panelMemberNameA{Dr. Dinesh M N}
+\panelMemberDesigA{Professor, COE}
+\panelMemberDeptA[RVU]{RV University}
+
+%\projectCoOrdNameA{}
+%\projectCoOrdDesigA{}
+%\projectCoOrdDeptA[]{}
+
+\HOD{Dr. Ravish Aradhya}
+\Principal{Dr. K. N. Subramanya}
+\DeanAcademics{Dr. M.V. Renukadevi}
+\VicePrincipal{Dr. Geetha K S}
+
+\QRurl{https://drive.google.com/drive/folders/1P_d98MqbRuY0FYpokvDMpz9B0PiOxLZX}
+
+\newglossary[sym]{symbolList}{sym1}{sym2}{List of Symbols}
+\makeglossaries
+\loadglsentries{./AuxFiles/Glossaries}
+\renewcommand{\glspostdescription}{}
+
+\usepackage[backend=bibtex,style=ieee]{biblatex}
+\addbibresource{./AuxFiles/ProjectBib.bib}
+
+\usepackage{background}
+\backgroundsetup{scale=1, angle=0, firstpage = false, opacity=0.5, contents={
+\begin{tikzpicture}[remember picture, overlay]
+\node at ([yshift=0pt, xshift=0pt]current page.center){\includegraphics[width=0.6\textwidth]{Figures/RVlogoVecW}};
+\end{tikzpicture}
+}}
+
+\begin{document}
+\NoBgThispage
+\maketitle
+\newpage
+\ifDrf
+\else
+\begin{spacing}{1.5}
+\input{./CoverPages/Certificate}
+
+\newpage
+\input{./CoverPages/Declaration}
+
+\newpage
+\input{./CoverPages/Ack}
+
+\newpage
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\input{./CoverPages/Abstract}
+
+\end{spacing}
+\newpage
+\pagestyle{fplain}
+\begin{spacing}{1.5}
+	\tableofcontents	
+\end{spacing}
+\newpage
+\begin{spacing}{1.5}
+	\cleardoublepage
+	\addcontentsline{toc}{chapter}{\listfigurename}
+	\listoffigures	
+\end{spacing}
+\newpage
+\begin{spacing}{1.5}
+	\cleardoublepage
+	\addcontentsline{toc}{chapter}{\listtablename}
+	\listoftables	
+\end{spacing}
+
+\printglossary[type=\acronymtype, title= Abbreviations, toctitle=Abbreviations]
+
+\printglossary[type=symbolList, title= List of Symbols, toctitle=List of Symbols]
+\fi
+\mainmatter
+\pagestyle{mplain}
+\glsresetall
+\begin{spacing}{1.5}
+%Chapter 1 
+\input{./Chapter1/chapter1-Intro}
+
+%Chapter 2
+\input{./Chapter2/chapter2-Funda}
+
+%Chapter 3
+\input{./Chapter3/chapter3-design}
+
+%Chapter 4
+\input{./Chapter4/chapter4-implement}
+
+%Chapter 5
+\input{./Chapter5/chapter5-result}
+
+
+%Chapter 6
+\input{./Chapter6/chapter6-conclusion}
+
+\appendix
+\input{./Appendix/Apndx}
+
+\backmatter
+\ifDrf
+\else
+\clearpage
+\addcontentsline{toc}{chapter}{Bibliography}
+\printbibliography%
+\fi
+\end{spacing}
+\end{document}

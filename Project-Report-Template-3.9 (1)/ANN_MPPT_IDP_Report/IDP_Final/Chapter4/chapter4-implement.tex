@@ -1,0 +1,172 @@
+\chapter{Hardware Implementation of MPPT Controller and Testing}
+
+This chapter describes the physical realisation of the ANN-MPPT system from PCB
+fabrication through to the complete experimental test setup. The fabricated board is
+characterised electrically, the ANN model is deployed onto the STM32F446RE via the
+TinyML pipeline, sensors are calibrated, and the instrumentation arrangement used for
+all subsequent measurements is documented. Testing images are included throughout to
+illustrate the hardware at each stage.
+
+\section{PCB Fabrication and Assembly}
+
+The two-layer PCB designed in KiCad was submitted for fabrication on a standard
+FR-4 substrate with 1\,oz copper pour, HASL surface finish and a board thickness of
+1.6\,mm. The fabricated bare board was inspected visually and dimensionally before
+assembly to confirm that all drill holes, trace widths and pad geometries matched the
+design files.
+
+
+
+Assembly was performed by hand using a soldering iron and hot-air rework station.
+The population sequence followed standard practice: passive components (resistors and
+capacitors) first, followed by ICs and the gate driver, and finally the through-hole
+power connectors and the large bulk electrolytic capacitor. The GaN MOSFETs were
+soldered with care to minimise thermal stress and to preserve the short gate-loop
+geometry established during layout. Solder-paste stencil printing was used for the
+SOT-23 and DFN-packaged components to achieve consistent joint quality.
+
+
+
+After assembly, the board was subjected to a continuity check and short-circuit
+inspection before power was applied. The 5\,V auxiliary rail was brought up first in
+isolation to verify the MCP16311 regulator; once confirmed, the main power stage was
+energised at reduced input voltage using a bench power supply as described in
+Section~\ref{sec:test_setup}.
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.40\textwidth]{Figures/ass_pcb}
+\caption{Assembled PCB.}
+\label{fig:indoor_test}
+\end{figure}
+
+\section{Prototype Hardware Setup}
+
+The prototype comprises three subsystems connected on a laboratory bench: the custom
+PCB carrying the buck converter, the STM32F446RE development board connected to the
+PCB through pin headers, and the PV panel or bench supply acting as the solar source.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.50\textwidth]{Figures/prototype_overview.jpeg}
+\caption{Overview of the complete prototype hardware setup.}
+\label{fig:prototype_overview}
+\end{figure}
+
+The STM32F446RE Nucleo-64 development board was chosen as the host for the
+microcontroller firmware because it provides convenient USB programming and a
+serial debug interface without requiring a separate programmer. The PWM outputs from
+Timers 1 and 8 of the STM32 were routed to the MCP14700 gate-driver inputs on the
+PCB, and the four ADC channels (PV voltage, PV current, battery voltage, battery
+current) were wired from the PCB sensor connectors to the Nucleo analog input pins.As shown in the figure 4.1 .
+
+
+
+\section{Sensor Calibration}
+
+Four analog sensors provide measurements to the ANN inference engine and to the smart
+grid state machine. Accurate calibration of each sensor is essential because the ANN
+was trained on normalised data; errors in scaling shift the operating point away from
+the true MPP.
+
+\subsection{Voltage Sensing}
+The PV-side and battery-side voltages are sensed through resistive voltage dividers
+that scale the operating voltage range (0--20\,V) to the 0--3.3\,V ADC input range of
+the STM32. The divider resistors were selected from the E96 series with 0.1\,\%
+tolerance. Calibration was performed by applying five known reference voltages from a
+calibrated bench supply and recording the corresponding ADC counts. A linear fit was
+applied to the calibration data, and the slope and intercept were stored as firmware
+constants.
+
+\subsection{Current Sensing}
+Current on both the PV side and the battery side is measured using low-side shunt
+resistors of 50\,m$\Omega$. The differential voltage across each shunt is amplified
+by a dedicated instrumentation amplifier before being routed to the ADC. Calibration
+was performed at three reference currents measured with a calibrated clamp meter;
+the resulting two-point linear calibration confirmed that the current sense chain is
+accurate to within $\pm$20\,mA across the 0--4\,A measurement range.
+
+
+
+\section{ANN Deployment on STM32}
+\label{sec:ann_deploy}
+
+The deployment of the trained Keras model onto the STM32F446RE followed the
+four-stage TinyML pipeline described in Chapter~3. This section documents the
+practical execution of that pipeline on the fabricated hardware.
+
+\subsection{Model Conversion and Quantisation}
+The trained Keras model was exported in the SavedModel format and imported into the
+STMicroelectronics STM32CubeIDE with the X-CUBE-AI expansion pack installed. The
+X-CUBE-AI analyser reported a total Flash requirement of 1.2\,kB and a RAM
+requirement of 0.6\,kB for the Int8-quantised model, both well within the 512\,kB
+Flash and 128\,kB RAM available on the STM32F446RE. The theoretical throughput of
+one inference was estimated at 4.8\,k multiply-accumulate operations, corresponding
+to a latency of less than 5\,$\mu$s at 180\,MHz clock, comfortably within the
+20\,$\mu$s control-loop budget at 50\,kHz.
+
+
+
+\subsection{Firmware Integration}
+The generated C static library was integrated into the STM32CubeIDE project
+alongside the ADC, timer and PWM peripheral drivers. The main control loop executes
+as follows: (1) the Timer 1 update interrupt triggers at 50\,kHz; (2) ADC conversions
+for all four channels complete via DMA transfer; (3) the raw ADC values are scaled
+using the calibration constants established in Section~\ref{sec:test_setup}; (4) the
+four scaled inputs are written to the AI input buffer; (5) \texttt{ai\_run()} is
+invoked; (6) the predicted duty cycle is read from the AI output buffer and written
+to the TIM1 compare register. The smart grid state machine executes on a 1\,ms
+SysTick interrupt, reading the same sensor values at a slower rate to make energy
+routing decisions.
+
+
+
+\section{Experimental Test Setup}
+\label{sec:test_setup}
+
+All experimental results presented in Chapter~5 were obtained using the setup
+described in this section. Two distinct test configurations were used: an indoor bench
+test using a programmable DC power supply to emulate the PV source, and an outdoor
+test using an actual solar panel.
+
+\subsection{Indoor Test Configuration}
+
+The indoor test used a Keysight E36312A triple-output bench supply configured with a
+user-defined current limit and voltage set-point to emulate the PV panel output at a
+given irradiance. By stepping the supply set-point, the transient response of both
+P\&O and ANN controllers to irradiance changes could be recorded under fully
+repeatable conditions.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.4\textwidth]{Figures/indoor_tb}
+\caption{Indoor bench test setup.}
+\label{fig:indoor_test}
+\end{figure}
+
+\subsection{Outdoor Test Configuration}
+
+For outdoor testing, a 40\,W polycrystalline silicon PV panel was connected directly
+to the PCB input terminals. Tests were conducted at three representative times of day:
+morning (approximately 09:00), peak afternoon (approximately 13:00) and evening
+(approximately 17:00), to capture a range of irradiance levels. An Apogee SP-110
+pyranometer was placed adjacent to the panel to record instantaneous irradiance for
+correlation with the electrical measurements.
+
+
+\subsection{Data Acquisition}
+
+Output power, battery voltage, battery current and battery state of charge were
+logged at 1-second intervals using a Python script communicating over the STM32
+virtual COM port (USB-CDC). Oscilloscope waveforms for switch-node voltage, PWM duty
+cycle and inductor current ripple were captured and stored via the oscilloscope USB
+interface. All logged data files were post-processed in Python for the plots presented
+in Chapter~5.
+
+
+\vspace{0.5cm}
+\section{Summary}
+This chapter has documented the physical build of the ANN-MPPT prototype, the
+deployment of the TinyML model onto the STM32F446RE, the sensor calibration
+procedure and the experimental test configurations used for both indoor and outdoor
+measurements. The results obtained from these setups are presented and analysed in the
+following chapter.

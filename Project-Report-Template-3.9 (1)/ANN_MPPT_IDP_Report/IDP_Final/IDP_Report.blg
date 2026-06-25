@@ -1,0 +1,65 @@
+This is BibTeX, Version 0.99d (TeX Live 2025)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: IDP_Report.aux
+The style file: biblatex.bst
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: IDP_Report-blx.bib
+Database file #2: ./AuxFiles/ProjectBib.bib
+Biblatex version: 3.21
+Reallocated wiz_functions (elt_size=4) to 9000 items from 6000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+You've used 17 entries,
+            6402 wiz_defined-function locations,
+            1293 strings with 11547 characters,
+and the built_in function-call counts, 111955 in all, are:
+= -- 8831
+> -- 1610
+< -- 385
++ -- 2978
+- -- 662
+* -- 8047
+:= -- 12585
+add.period$ -- 0
+call.type$ -- 17
+change.case$ -- 195
+chr.to.int$ -- 42
+cite$ -- 32
+duplicate$ -- 11508
+empty$ -- 10088
+format.name$ -- 959
+if$ -- 22848
+int.to.chr$ -- 0
+int.to.str$ -- 47
+missing$ -- 0
+newline$ -- 489
+num.names$ -- 721
+pop$ -- 5685
+preamble$ -- 1
+purify$ -- 278
+quote$ -- 0
+skip$ -- 2610
+stack$ -- 0
+substring$ -- 16291
+swap$ -- 2149
+text.length$ -- 368
+text.prefix$ -- 0
+top$ -- 1
+type$ -- 566
+warning$ -- 0
+while$ -- 1489
+width$ -- 0
+write$ -- 473

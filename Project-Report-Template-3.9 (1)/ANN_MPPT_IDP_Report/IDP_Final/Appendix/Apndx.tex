@@ -1,0 +1,115 @@
+\chapter{ANN Training Code and Dataset Details}
+
+\section{Python Training Script Overview}
+
+The ANN was trained using Python 3.10 with TensorFlow 2.12 and Keras. The core
+training pipeline is structured across six phases:
+
+\begin{enumerate}
+\item \textbf{Phase 1 (Preprocessing):} Load the 5000-sample CSV dataset, apply
+      Min-Max scaling to inputs ($V_{pv}$, $I_{pv}$, $V_{bat}$, $I_{bat}$) and
+      the output ($D_{opt}$), and split into 70/15/15 training/validation/test
+      partitions with \texttt{random\_state=42}.
+\item \textbf{Phase 2 (Training):} Define the 4--16--8--1 MLP with ReLU activations
+      on hidden layers and linear activation on the output. Compile with Adam
+      ($lr = 10^{-3}$) and MSE loss. Train for up to 100 epochs with early stopping
+      (patience = 20, monitor \texttt{val\_loss}).
+\item \textbf{Phase 3 (Evaluation):} Evaluate on the held-out test partition.
+      Generate predictions CSV and loss-curve plot.
+\item \textbf{Phase 4 (Improvement):} Optionally add a derived feature
+      $P_{pv} = V_{pv} \times I_{pv}$ as a fifth input and retrain.
+\item \textbf{Phase 5 (TFLite Conversion):} Apply post-training int8 quantisation
+      using a representative calibration dataset drawn from the scaled training
+      inputs. Export the \texttt{.tflite} model.
+\item \textbf{Phase 6 (Embedded Prep):} Generate the C array header
+      (\texttt{model\_data.h}) from the TFLite binary for inclusion in the
+      STM32CubeIDE project.
+\end{enumerate}
+
+\section{Dataset Summary}
+
+\begin{table}[htb]
+\centering
+\caption{Dataset summary for ANN training.}
+\label{tab:dataset}
+\begin{tabular}{p{5cm} p{7cm}}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+Total samples      & 5000 \\
+Input features     & $V_{pv}$, $I_{pv}$, $V_{bat}$, $I_{bat}$ \\
+Output target      & Optimal duty cycle $D_{opt}$ \\
+Scaling method     & Min-Max (0 to 1) \\
+Training split     & 70\% (3500 samples) \\
+Validation split   & 15\% (750 samples) \\
+Test split         & 15\% (750 samples) \\
+Random seed        & 42 \\
+Irradiance range   & 200--1000\,W/m$^2$ \\
+Temperature range  & 15$^\circ$C -- 65$^\circ$C \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Model Artifacts}
+
+The following files are produced by the training pipeline and are available in the
+project repository:
+
+\begin{itemize}
+\item \texttt{models/mppt\_ann\_model.h5} -- Baseline Keras model (Float32)
+\item \texttt{models/mppt\_ann\_model\_v2.h5} -- Improved model with Power feature
+\item \texttt{models/scaler.pkl} -- Min-Max scaler for baseline inputs
+\item \texttt{models/scaler\_v2.pkl} -- Min-Max scaler for improved inputs
+\item \texttt{models/mppt\_ann\_model\_v2.tflite} -- Int8-quantised TFLite model
+\item \texttt{embedded/model\_data.h} -- C array header for STM32 deployment
+\item \texttt{embedded/stm32\_inference\_example.c} -- Inference stub for STM32
+\end{itemize}
+
+\section{STM32 Firmware Control Loop (Pseudocode)}
+
+\begin{verbatim}
+/* 50 kHz Timer 1 Update ISR */
+void TIM1_UP_IRQHandler(void) {
+    /* 1. Collect ADC readings via DMA */
+    float vpv  = adc_to_voltage(adc_buf[0], SCALE_VPV);
+    float ipv  = adc_to_current(adc_buf[1], SCALE_IPV);
+    float vbat = adc_to_voltage(adc_buf[2], SCALE_VBAT);
+    float ibat = adc_to_current(adc_buf[3], SCALE_IBAT);
+
+    /* 2. Min-Max normalise inputs */
+    ai_input[0] = (vpv  - VPV_MIN)  / (VPV_MAX  - VPV_MIN);
+    ai_input[1] = (ipv  - IPV_MIN)  / (IPV_MAX  - IPV_MIN);
+    ai_input[2] = (vbat - VBAT_MIN) / (VBAT_MAX - VBAT_MIN);
+    ai_input[3] = (ibat - IBAT_MIN) / (IBAT_MAX - IBAT_MIN);
+
+    /* 3. Run ANN inference */
+    ai_run(ai_handle, ai_input, ai_output);
+
+    /* 4. Write predicted duty cycle to PWM compare register */
+    float duty = ai_output[0];
+    duty = CLAMP(duty, DUTY_MIN, DUTY_MAX);
+    TIM1->CCR1 = (uint32_t)(duty * TIM1->ARR);
+}
+
+/* 1 kHz SysTick -- Smart Grid State Machine */
+void SysTick_Handler(void) {
+    float ppv  = vpv * ipv;
+    float pload = vbat * ibat;
+    float soc  = coulomb_count_soc();
+
+    switch (grid_state) {
+    case STATE_MPPT:
+        if (ppv < pload)              grid_state = STATE_GRID_IMPORT;
+        else if (soc >= SOC_FULL)     grid_state = STATE_GRID_EXPORT;
+        break;
+    case STATE_GRID_IMPORT:
+        relay_import(CLOSED); relay_export(OPEN);
+        if (ppv >= pload + HYST_W)    grid_state = STATE_MPPT;
+        break;
+    case STATE_GRID_EXPORT:
+        relay_export(CLOSED); relay_import(OPEN);
+        if (soc < SOC_LOW)            grid_state = STATE_MPPT;
+        break;
+    }
+}
+\end{verbatim}

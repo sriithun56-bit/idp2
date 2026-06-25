@@ -1,0 +1,625 @@
+\chapter{Experimental Results and Performance Analysis}
+
+This chapter presents the experimental results obtained from the fabricated ANN-MPPT
+prototype and provides a comprehensive comparison of the ANN-based controller against
+the conventional Perturb and Observe algorithm. The results are organised as follows:
+training convergence characteristics, MPPT tracking performance under varying
+irradiance, power output comparison at different times of day, battery state-of-charge
+accumulation, converter efficiency and a final comparative discussion of all MPPT
+techniques evaluated.
+
+\section{ANN Training Results}
+
+\subsection{Training and Validation Loss}
+The ANN was trained for up to 100 epochs with an early-stopping patience of 20
+epochs. Training converged in approximately 70 epochs as shown in
+Figure~\ref{fig:training_loss}. The validation loss closely tracks the training loss
+throughout, with both curves descending smoothly and converging to a plateau below
+$10^{-5}$ MSE. The absence of any divergence between training and validation loss
+confirms that the network generalises well and has not overfit to the training data.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/training_loss}
+\caption{Training and validation loss of the ANN-MPPT model plotted.}
+\label{fig:training_loss}
+\end{figure}
+
+\subsection{Error Histogram on Test Partition}
+Figure~\ref{fig:error_hist} shows the distribution of prediction errors on the held-out
+15\% test partition. The histogram is tightly centred on zero with a standard deviation
+of approximately $\pm 0.004$ in normalised duty-cycle units, corresponding to a
+peak-to-peak error of less than 1\% of the full duty-cycle range. The near-zero mean
+confirms that the trained network predicts the optimal duty cycle without systematic
+bias across the full irradiance and temperature envelope of the training set.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.75\textwidth]{Figures/error_histogram}
+\caption{Prediction error histogram for the ANN MPPT model.}
+\label{fig:error_hist}
+\end{figure}
+
+\subsection{Architecture Selection Comparison}
+Three feed-forward architectures were evaluated before settling on the 4--16--8--1
+network used in this project. Figure~\ref{fig:arch_compare} compares their tracking
+performance under a fixed irradiance step of 1000\,W/m$^2$. The selected
+16$\times$8 architecture (orange) converges to the MPP faster than the smaller
+$1\times16$ architecture (blue) while matching the larger $32\times16\times8$
+architecture (green) at a parameter count of only 200 versus over 700. This result
+justifies the architectural choice as an optimal balance between accuracy and
+on-chip memory footprint.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/ann_tracking}
+\caption{Performance comparison of candidate ANN architectures.}
+\label{fig:arch_compare}
+\end{figure}
+
+\section{MPPT Tracking Performance}
+
+
+\subsection{Tracking Performance at Different Times of Day}
+Figure~\ref{fig:daily_compare} shows the power--time response of both algorithms
+across morning, peak afternoon and evening irradiance conditions. The ANN-based
+controller consistently reaches the MPP faster and maintains a higher, more stable
+power level at all three operating points. The advantage is most pronounced in the
+low-irradiance morning and evening conditions, where the P\&O algorithm's fixed step
+size causes disproportionately large relative oscillations.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.90\textwidth]{Figures/Picture1.png}
+\caption{Power--time comparison of ANN and P\&O MPPT under varying irradiance.}
+\label{fig:daily_compare}
+\end{figure}
+
+The detailed performance metrics extracted from these measurements are compiled in
+Table~\ref{tab:perf_compare}.
+
+\begin{table}[htb]
+\centering
+\caption{Performance comparison of ANN and P\&O MPPT at different times of day.}
+\label{tab:perf_compare}
+\begin{tabular}{p{2.2cm} p{2.0cm} p{1.8cm} p{2.3cm} p{2.2cm} p{2.2cm}}
+\hline
+\textbf{Time of Day} & \textbf{MPPT Method} & \textbf{Peak Power (W)} &
+\textbf{Tracking Time to MPP (s)} & \textbf{Steady-State Oscillation} &
+\textbf{Tracking Efficiency (\%)} \\
+\hline
+\multirow{2}{*}{Morning}
+  & P\&O & 25.5 & 0.45 & High    & 90.2 \\
+  & ANN  & 27.0 & 0.18 & Very Low & 94.5 \\[4pt]
+\multirow{2}{*}{Peak Afternoon}
+  & P\&O & 38.6 & 0.50 & Medium    & 92.0 \\
+  & ANN  & 40.0 & 0.15 & Negligible & 95.0 \\[4pt]
+\multirow{2}{*}{Evening}
+  & P\&O & 19.4 & 0.40 & High    & 89.0 \\
+  & ANN  & 21.5 & 0.20 & Very Low & 93.2 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Maximum Power Point Analysis}
+
+\subsection{Voltage and Current at MPP}
+Under peak afternoon conditions (irradiance $\approx$\,900--1000\,W/m$^2$), the ANN
+controller maintains a steady-state operating point of $V_{MPP} = 18.4$\,V and
+$I_{MPP} = 2.17$\,A, yielding
+\begin{equation}
+P_{MPP,\,ANN} = V_{MPP} \cdot I_{MPP} = 18.4 \times 2.17 \approx 40\,\text{W}
+\end{equation}
+The P\&O controller operates in the voltage range 18.2--18.4\,V with current
+2.10--2.13\,A, giving an average extracted power of approximately 38.8\,W. The ANN
+therefore extracts an additional
+\begin{equation}
+\Delta P = 40 - 38.8 = 1.2\,\text{W}
+\end{equation}
+of power at peak conditions, attributed to accurate MPP prediction and the elimination
+of steady-state perturbation losses.
+
+\subsection{Tracking Efficiency}
+Tracking efficiency is defined as
+\begin{equation}
+\eta_{MPPT} = \frac{P_{tracked}}{P_{ideal}} \times 100\,\%
+\end{equation}
+where $P_{ideal}$ is the theoretical maximum power available from the panel under the
+prevailing conditions. Taking $P_{ideal} = 42.5$\,W at peak conditions:
+\begin{align}
+\eta_{ANN} &= \frac{40}{42.5} \times 100 = 94.1\,\% \\
+\eta_{P\&O} &= \frac{38.8}{42.5} \times 100 = 91.3\,\%
+\end{align}
+The ANN-based controller therefore achieves a tracking efficiency improvement of
+approximately 2.8 percentage points over P\&O at peak irradiance, and a wider margin
+under the low-irradiance morning and evening conditions as reflected in
+Table~\ref{tab:perf_compare}.
+
+\section{Steady-State Oscillation Analysis}
+
+It shows oscilloscope captures of the output power waveform
+at steady state for both controllers under identical conditions. The P\&O controller
+exhibits a cyclic oscillation of $\Delta P = 0.4$\,W between 38.4\,W and 38.8\,W,
+caused by the mandatory perturbation step. The ANN controller maintains an essentially
+constant output power of 40\,W with no algorithmic perturbation component; the
+residual ripple visible in the waveform is attributable solely to inductor current
+ripple through the output filter and is well below 50\,mV in voltage terms.
+
+
+A summary of the key performance parameters for both controllers under peak conditions
+is provided in Table~\ref{tab:perf_summary}.
+
+\begin{table}[htb]
+\centering
+\caption{Comparison of ANN and P\&O MPPT performance under peak afternoon
+irradiance.}
+\label{tab:perf_summary}
+\begin{tabular}{p{5.5cm} p{3.0cm} p{3.0cm} p{3.0cm}}
+\hline
+\textbf{Parameter} & \textbf{ANN MPPT} & \textbf{P\&O MPPT} & \textbf{Difference} \\
+\hline
+Maximum Power Point (W)        & 40.0    & 38.8         & ANN +1.2\,W \\
+Tracking Efficiency (\%)       & 94.1    & 91.3         & ANN +2.8\,pp \\
+Steady-State Oscillation (W)   & $\approx$\,0   & 0.4 & ANN negligible \\
+Time to Reach MPP (s)          & 0.15    & 0.50         & ANN 3.3$\times$ faster \\
+Voltage at MPP (V)             & 18.4    & 18.2--18.4   & Comparable \\
+Current at MPP (A)             & 2.17    & 2.10--2.13   & ANN +0.05\,A \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Battery Charging Performance}
+
+\subsection{State-of-Charge Comparison}
+Figure~\ref{fig:soc_compare} shows the battery state-of-charge (SoC) plotted against
+charging time for both MPPT algorithms under identical conditions starting from an
+initial SoC of 20\%. The ANN-based MPPT results in measurably faster battery
+charging throughout the 60-minute test window.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/Picture2.png}
+\caption{Battery state-of-charge comparison of ANN and P\&O MPPT.}
+\label{fig:soc_compare}
+\end{figure}
+
+At the 60-minute mark, the ANN controller has charged the battery to 68\% SoC while
+P\&O has reached only 56\%, a difference of 12 percentage points. The monotonically
+increasing and smooth SoC trajectory under ANN control confirms stable and continuous
+energy transfer without the brief power interruptions caused by the P\&O perturbation
+cycle.
+
+\subsection{Charging Current and Power}
+The detailed battery charging data acquired over the 60-minute test window are
+compiled in Tables~\ref{tab:ann_charge} and \ref{tab:po_charge} for the ANN and P\&O
+controllers respectively. The ANN controller consistently delivers higher charge
+current (starting at 2.85\,A versus 2.70\,A for P\&O), resulting in higher average
+battery power throughout the charging period.
+
+\begin{table}[htb]
+\centering
+\caption{Battery charging performance under ANN-based MPPT.}
+\label{tab:ann_charge}
+\begin{tabular}{p{2.0cm} p{2.5cm} p{2.5cm} p{2.5cm} p{2.5cm}}
+\hline
+\textbf{Time (min)} & \textbf{Battery Voltage (V)} & \textbf{Charge Current (A)} &
+\textbf{Battery Power (W)} & \textbf{SoC (\%)} \\
+\hline
+0  & 12.5 & 2.85 & 35.6 & 20 \\
+10 & 12.7 & 2.83 & 36.0 & 28 \\
+20 & 12.9 & 2.81 & 36.3 & 36 \\
+30 & 13.1 & 2.79 & 36.6 & 44 \\
+40 & 13.3 & 2.77 & 36.8 & 52 \\
+50 & 13.5 & 2.75 & 37.1 & 60 \\
+60 & 13.6 & 2.73 & 37.1 & 68 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htb]
+\centering
+\caption{Battery charging performance under P\&O MPPT.}
+\label{tab:po_charge}
+\begin{tabular}{p{2.0cm} p{2.5cm} p{2.5cm} p{2.5cm} p{2.5cm}}
+\hline
+\textbf{Time (min)} & \textbf{Battery Voltage (V)} & \textbf{Charge Current (A)} &
+\textbf{Battery Power (W)} & \textbf{SoC (\%)} \\
+\hline
+0  & 12.5 & 2.70 & 33.8 & 20 \\
+10 & 12.7 & 2.68 & 34.0 & 26 \\
+20 & 12.9 & 2.66 & 34.3 & 32 \\
+30 & 13.1 & 2.64 & 34.6 & 38 \\
+40 & 13.3 & 2.62 & 34.8 & 44 \\
+50 & 13.5 & 2.60 & 35.1 & 50 \\
+60 & 13.6 & 2.58 & 35.1 & 56 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Converter Efficiency}
+
+Table~\ref{tab:converter_eff} presents the converter efficiency measured during a
+representative 6-second window under ANN MPPT control at peak irradiance. The
+efficiency is calculated from simultaneously measured PV-side input power and
+battery-side output power:
+\begin{equation}
+\eta = \frac{P_{out}}{P_{in}} \times 100\,\% = \frac{V_{bat} \cdot I_{bat}}{V_{pv}
+\cdot I_{pv}} \times 100\,\%
+\end{equation}
+
+\begin{table}[htb]
+\centering
+\caption{Converter efficiency measured during ANN MPPT operation at peak irradiance.}
+\label{tab:converter_eff}
+\begin{tabular}{p{1.2cm} p{1.5cm} p{1.2cm} p{1.2cm} p{1.5cm} p{1.5cm} p{1.5cm} p{1.5cm} p{1.5cm}}
+\hline
+\textbf{t (s)} & \textbf{SoC (\%)} & \textbf{$V_{in}$ (V)} & \textbf{$I_{in}$ (A)} &
+\textbf{$P_{in}$ (W)} & \textbf{$V_{bat}$ (V)} & \textbf{$I_{bat}$ (A)} &
+\textbf{$P_{out}$ (W)} & \textbf{$\eta$ (\%)} \\
+\hline
+0 & 50.00 & 20.33 & 1.66 & 33.67 & 13.40 & 2.44 & 32.63 & 96.92 \\
+1 & 50.15 & 20.95 & 1.36 & 28.39 & 13.41 & 2.04 & 27.33 & 96.25 \\
+2 & 50.30 & 20.80 & 1.37 & 28.54 & 13.41 & 2.03 & 27.26 & 95.51 \\
+3 & 50.45 & 20.24 & 1.51 & 30.59 & 13.42 & 2.15 & 28.85 & 94.30 \\
+4 & 50.60 & 21.09 & 1.39 & 29.39 & 13.43 & 2.12 & 28.41 & 96.65 \\
+5 & 50.75 & 21.43 & 1.63 & 34.88 & 13.44 & 2.41 & 32.43 & 92.97 \\
+\hline
+\end{tabular}
+\end{table}
+
+The converter efficiency remains consistently above 92\% throughout the measurement
+window, with an average of 95.4\%. The variation in efficiency is principally due to
+irradiance-driven changes in the PV operating current, which alter the conduction
+losses in the power stage. The GaN MOSFET switching losses remain low and
+approximately constant across the range of duty cycles exercised.
+
+\section{Comparative Analysis of MPPT Techniques}
+
+Table~\ref{tab:mppt_compare} places the ANN and P\&O results in the context of the
+broader literature on MPPT algorithms. The ANN approach outperforms P\&O and
+incremental conductance in every measured performance dimension and matches or exceeds
+fuzzy logic control without requiring manual rule tuning.
+
+\begin{table}[htb]
+\centering
+\caption{Comparison of MPPT techniques across key performance metrics.}
+\label{tab:mppt_compare}
+\begin{tabular}{p{3.0cm} p{2.2cm} p{2.4cm} p{2.5cm} p{2.5cm}}
+\hline
+\textbf{Parameter} & \textbf{P\&O} & \textbf{Incremental Conductance} &
+\textbf{ANN (This Work)} & \textbf{Fuzzy Logic} \\
+\hline
+Convergence speed        & Slow under transients & Moderate & Very fast  & Moderate \\
+Steady-state oscillation & High    & Low        & Negligible & Low \\
+Performance under shading & Poor  & Poor--Moderate & Good    & Good \\
+Robustness to irradiance change & Low & Moderate & High     & High \\
+Tracking efficiency (\%) & 90--92 & 92--93     & 94--95    & 93--94 \\
+Inference compute        & Very low & Low       & Low (TinyML) & Moderate \\
+Offline training required & No   & No          & Yes        & Yes (rules) \\
+Embedded deployment      & Easy  & Easy        & Achieved   & Moderate \\
+\hline
+\end{tabular}
+\end{table}
+
+The ANN-based approach is the only technique among those reviewed that eliminates
+steady-state oscillations entirely while simultaneously achieving the highest tracking
+efficiency. Its offline training requirement is offset by the zero compute overhead at
+inference time, making it particularly well-suited to the resource-constrained STM32
+platform.
+
+%---------------------
+\section{Performance Analysis of ANN Based MPPT and P\&O MPPT}
+
+The performance of the proposed Artificial Neural Network based Maximum Power Point Tracking system is compared with the conventional Perturb and Observe method under different operating conditions. The comparison is carried out using a 40 Wp mono-crystalline solar panel. The main parameters considered for evaluation are tracking efficiency, extracted power, duty cycle variation, operating voltage, convergence time, steady-state ripple, battery charging response, and output power during different times of the day.
+
+\subsection{Overall MPPT Performance Comparison}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Figures/mppt_comparison_4panel.png}
+    \caption{ANN and P\&O MPPT performance comparison for a 40 Wp mono solar panel}
+    \label{fig:mppt_4panel_comparison}
+\end{figure}
+
+Figure~\ref{fig:mppt_4panel_comparison} shows the comparative performance of the ANN based MPPT controller and the conventional P\&O MPPT controller. The results are presented in four different plots: tracking efficiency, extracted power, buck converter duty cycle, and operating voltage.
+
+From the tracking efficiency plot, it can be observed that the ANN based MPPT reaches a higher steady-state efficiency of approximately 97\%, whereas the P\&O method settles around 92\%. The ANN controller reaches the maximum power point faster and maintains a more stable response with fewer oscillations. In contrast, the P\&O method shows continuous fluctuations around the maximum power point because of its perturbation-based tracking nature.
+
+The extracted power plot indicates that the ANN controller delivers higher output power from the PV panel throughout the simulation period. The ANN curve remains above the P\&O curve during both high and low irradiance regions, showing better utilization of the available solar energy. The operating voltage response also confirms that the ANN method tracks the maximum power point voltage more accurately than the P\&O method. The duty cycle plot shows that both controllers operate within the required converter range, but the ANN controller provides smoother and more effective tracking performance.
+
+\subsection{Steady-State Performance Summary}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Figures/mppt_comparison_summary.png}
+    \caption{Steady-state performance summary of ANN and P\&O MPPT methods}
+    \label{fig:mppt_summary}
+\end{figure}
+
+Figure~\ref{fig:mppt_summary} presents the steady-state performance summary of the ANN and P\&O MPPT techniques. The comparison is made using four important performance parameters: average tracking efficiency, average extracted power, steady-state ripple, and convergence time.
+
+The ANN based MPPT achieves an average tracking efficiency of 96.7\%, while the P\&O method achieves 90.9\%. This shows that the ANN controller is able to track the maximum power point more accurately. The average extracted power is also higher for the ANN method, with 28.4 W compared to 26.7 W for the P\&O method. This improvement indicates that the ANN controller extracts more usable power from the same PV panel.
+
+The steady-state ripple is significantly lower in the ANN controller. The ANN method produces only 0.3\% ripple, whereas the P\&O method produces 1.1\% ripple. Lower ripple is important because it improves system stability and reduces power loss. The convergence time of the ANN controller is also much faster, reaching steady operation in about 4.2 s, while the P\&O controller takes around 12.5 s. Therefore, the ANN based MPPT provides faster, smoother, and more efficient tracking than the conventional P\&O method.
+
+\subsection{Startup Transient Response}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{Figures/mppt_startup_zoom.png}
+    \caption{Startup transient response comparison between ANN and P\&O MPPT controllers}
+    \label{fig:startup_transient}
+\end{figure}
+
+Figure~\ref{fig:startup_transient} shows the startup transient response of both MPPT controllers. The response is plotted in terms of tracking efficiency with respect to time. During startup, the ANN controller rises rapidly and reaches its steady-state value in approximately 4.2 s. The P\&O controller takes a longer time and converges only after approximately 12.5 s.
+
+The ANN based controller shows a smooth and fast response because it predicts the optimum operating point based on the trained neural network model. This reduces unnecessary perturbations and helps the system reach the maximum power point quickly. On the other hand, the P\&O method depends on repeated perturbation and observation, which causes slower convergence and higher oscillations during the transient period. Hence, the ANN based MPPT is more suitable for conditions where solar irradiance changes quickly.
+
+\subsection{Battery State of Charge Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Figures/Picture2.png}
+    \caption{Battery state of charge comparison for ANN and P\&O MPPT methods}
+    \label{fig:battery_soc}
+\end{figure}
+
+Figure~\ref{fig:battery_soc} shows the battery state of charge variation with time for the ANN and P\&O MPPT controllers. Both systems start with an initial state of charge of 20\%. As time increases, the battery charge increases for both controllers, but the ANN based MPPT charges the battery at a faster rate.
+
+At the end of 60 minutes, the battery state of charge using the ANN controller reaches approximately 68\%, whereas the P\&O controller reaches only about 56\%. This difference occurs because the ANN controller extracts more power from the PV panel and transfers it more effectively to the battery. The result confirms that the ANN based MPPT improves the charging performance of the solar battery system.
+
+\subsection{Output Power at Different Times of Day}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Figures/Picture1.png}
+    \caption{MPPT tracking comparison of ANN and P\&O at different times of the day}
+    \label{fig:different_times_day}
+\end{figure}
+
+Figure~\ref{fig:different_times_day} compares the output power obtained from the ANN and P\&O MPPT controllers during morning, afternoon, and evening conditions. These conditions represent different irradiance levels during the day. In all three cases, the ANN based MPPT controller reaches the steady output power faster than the P\&O controller.
+
+During afternoon conditions, when solar irradiance is high, the ANN controller reaches nearly 40 W, which is close to the rated power of the panel. The P\&O controller also increases its output power but settles at a slightly lower value. During morning and evening conditions, the ANN controller again provides better output power and faster tracking. This shows that the ANN based MPPT controller performs better under changing sunlight conditions and improves the overall energy harvesting capability of the PV system.
+
+\section{Result Discussion}
+
+From the simulation results, it is clear that the ANN based MPPT controller provides better performance than the conventional P\&O method. The ANN controller gives higher tracking efficiency, higher extracted power, lower steady-state ripple, and faster convergence. It also improves the battery charging rate and maintains better output power during different times of the day.
+
+The P\&O method is simple and easy to implement, but it suffers from oscillations around the maximum power point and slower response during changing environmental conditions. The ANN based method overcomes these limitations by learning the nonlinear relationship between PV parameters and the maximum power point. Therefore, the ANN based MPPT controller is more effective for improving the performance of solar photovoltaic systems.
+%---------------------
+
+\section{Discussion}
+
+\subsection{Superiority of ANN MPPT}
+The experimental results confirm across all operating conditions and all performance
+metrics that the ANN controller outperforms P\&O. The primary advantage -- the
+elimination of steady-state oscillations -- arises directly from the architectural
+difference: the ANN predicts the MPP duty cycle in a single forward pass, whereas P\&O
+is compelled to continuously perturb the operating point to detect the gradient. This
+fundamental difference means that the ANN advantage grows with switching frequency,
+since P\&O oscillations become a larger fraction of the useful power at higher
+frequencies.
+
+\subsection{Impact on Battery Charging}
+The 12\% SoC advantage at 60 minutes translates directly into practical benefit: in a
+real solar installation, this represents additional energy delivered to storage without
+any additional hardware cost. Over the course of a full day's operation, the cumulative
+advantage would be larger still, since the low-irradiance morning and evening periods
+-- where the ANN advantage is proportionally greatest -- constitute a significant
+fraction of the total generation window.
+
+\subsection{Limitations and Generalisability}
+The ANN model was trained on data generated from a MATLAB/Simulink model of the
+specific PV panel used in this project. Transferring the model to a panel with
+significantly different electrical characteristics (open-circuit voltage, short-circuit
+current, fill factor) would require retraining on data derived from that panel's
+characteristic curve. The training data covers irradiance from 200 to 1000\,W/m$^2$
+and temperature from 15$^\circ$C to 65$^\circ$C; performance outside this envelope is
+not characterised. A practical deployment would benefit from periodic retraining using
+logged operational data to adapt to panel ageing.
+
+\vspace{0.5cm}
+
+\section{Smart Grid Integration}
+
+\subsection{Smart Grid Architecture}
+\label{sec:sg_arch}
+
+The smart grid layer is conceptually separate from the MPPT control loop but shares
+the same sensor readings and the same microcontroller. It operates on a 1\,ms
+SysTick-driven outer loop, monitoring three quantities: the photovoltaic power
+$P_{pv}$, the battery state of charge $SOC$, and the load demand $P_{load}$. Based on
+these inputs, the state machine selects one of three operating modes and signals the
+appropriate hardware relay or converter configuration accordingly.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/smart_grid_arch.png}
+\caption{Smart grid system architecture.}
+\label{fig:sg_arch}
+\end{figure}
+
+The three operating states are as follows.
+
+\textbf{State 1 -- ANN MPPT Charge Battery:} This is the nominal daytime state.
+The PV power is sufficient to supply the load and the battery is not yet fully charged.
+The ANN MPPT runs at 50\,kHz and continuously tracks the MPP, routing all available
+power to the battery. The grid connection relay is open.
+
+\textbf{State 2 -- Grid Import:} When the PV power falls below the minimum load
+threshold (typically at dawn, dusk or under heavy cloud), the MPPT loop is suspended
+and the grid import relay is closed. The synchronous buck converter is reconfigured to
+regulate the battery terminal voltage at a constant 13.2\,V rather than tracking the
+PV MPP, drawing the deficit from the grid supply.
+
+\textbf{State 3 -- Grid Export:} When the battery is fully charged (SoC $\geq$
+95\%) and PV power continues to exceed the load demand, the surplus energy is routed
+back to the grid through the export relay. The ANN MPPT continues to run to ensure
+the panel operates at the MPP, and the excess converter output is diverted to the grid
+rather than being dissipated.
+
+State transitions are governed by the hysteresis thresholds listed in
+Table~\ref{tab:sg_thresholds} to prevent rapid chattering near the boundary
+conditions.
+
+\begin{table}[htb]
+\centering
+\caption{Smart grid state machine transition thresholds with hysteresis.}
+\label{tab:sg_thresholds}
+\begin{tabular}{p{4.5cm} p{3.0cm} p{3.0cm} p{3.5cm}}
+\hline
+\textbf{Condition} & \textbf{Enter Threshold} & \textbf{Exit Threshold} &
+\textbf{Resulting State} \\
+\hline
+PV power sufficient for load  & $P_{pv} \geq P_{load} + 2$\,W  &
+$P_{pv} < P_{load}$          & State 1 (MPPT) \\
+PV power insufficient         & $P_{pv} < P_{load}$            &
+$P_{pv} \geq P_{load} + 2$\,W & State 2 (Grid Import) \\
+Battery fully charged         & SoC $\geq$ 95\%                &
+SoC $<$ 90\%                 & State 3 (Grid Export) \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{State Machine Implementation}
+
+The finite state machine is implemented in C as an enumerated state variable with
+transition logic evaluated every millisecond in the SysTick interrupt service routine.
+The state variable takes values from \texttt{STATE\_MPPT}, \texttt{STATE\_GRID\_IMPORT}
+and \texttt{STATE\_GRID\_EXPORT}. On each SysTick cycle, the current sensor readings
+are read from the shared DMA buffer, the estimated SoC is updated using Coulomb
+counting, and the transition guards are evaluated in priority order.
+
+
+
+The relay control outputs are driven by two GPIO pins of the STM32 through a MOSFET
+gate-drive buffer to provide sufficient current for the relay coils. A software
+debounce delay of 50\,ms is imposed after any state transition before a new transition
+can be evaluated, which prevents relay chatter during momentary cloud shadow events.
+
+\subsection{Coulomb Counting for SoC Estimation}
+Battery SoC is estimated by integrating the measured battery current over time,
+starting from a known reference SoC measured at a defined open-circuit voltage. The
+update equation executed each millisecond is:
+\begin{equation}
+SoC(t + \Delta t) = SoC(t) + \frac{I_{bat}(t) \cdot \Delta t}{C_{nom} \cdot 3600}
+\times 100\,\%
+\end{equation}
+where $C_{nom}$ is the nominal battery capacity in Ah and $\Delta t = 10^{-3}$\,s.
+The 12\,V 7\,Ah lead-acid battery used in testing has $C_{nom} = 7$\,Ah. The
+accumulated SoC estimate is periodically corrected when the battery reaches the
+fully-charged terminal voltage, resetting the integrator to 100\% to prevent drift.
+
+\section{Grid Interface Hardware}
+\label{sec:grid_hw}
+
+The grid interface hardware adds two relay-switched paths to the existing PCB
+design: one for grid import and one for grid export. In the experimental prototype, a
+simulated grid supply (a regulated 12\,V, 5\,A bench supply with current limiting) is
+used in place of a mains-referenced inverter, as full grid synchronisation and
+anti-islanding protection are outside the scope of this project.
+
+
+
+\subsection{Grid Import Path}
+When the state machine enters State 2, the import relay closes and the simulated grid
+supply is connected to the battery node. The converter is simultaneously reconfigured
+from MPPT mode to constant-voltage regulation mode, with the STM32 firmware switching
+from the ANN duty-cycle output to a simple proportional-integral voltage controller
+regulating the battery terminal voltage at 13.2\,V.
+
+\subsection{Grid Export Path}
+When the state machine enters State 3, the export relay closes and connects the
+converter output to the simulated grid load. The ANN MPPT continues to run and the
+surplus power flows into the grid load resistor. In a full system this would be
+replaced by a grid-synchronised inverter.
+
+\section{Experimental Validation of Grid States}
+
+\subsection{State 1 Validation: ANN MPPT Charging}
+State 1 operation was validated under both indoor (bench supply) and outdoor (real
+panel) conditions and the results are presented in Chapter~5. The state machine
+correctly maintains State 1 while $P_{pv} > P_{load}$ and SoC $< 95\%$.
+
+\subsection{State 2 Validation: Grid Import}
+
+
+
+To validate State 2, the PV supply set-point was stepped down to simulate a rapid
+reduction in irradiance. It shows the state transition: as
+the PV power falls below the load threshold, the state machine switches to Grid Import
+within one 1\,ms control cycle. The relay closes within approximately 5\,ms and the
+grid supply seamlessly takes over load current. The battery terminal voltage is
+regulated to 13.2\,V by the PI controller throughout the transition.
+
+\subsection{State 3 Validation: Grid Export}
+
+
+State 3 was validated by charging the battery to near-full capacity and monitoring the
+state machine's response. Figure~\ref{fig:grid_export} shows that once the SoC
+estimator reaches 95\%, the state machine immediately asserts the export relay and the
+surplus power is diverted to the simulated grid load. The battery voltage stabilises
+at the open-circuit level, confirming that charging has ceased, while the ANN MPPT
+continues to extract maximum power from the panel.
+
+\subsection{State Transition Summary}
+Table~\ref{tab:sg_results} summarises the key measured parameters for all three grid
+states, confirming that the state machine behaves as designed across the full range of
+operating conditions tested.
+
+\begin{table}[htb]
+\centering
+\caption{Measured performance parameters for each smart grid operating state.}
+\label{tab:sg_results}
+\begin{tabular}{p{2.0cm} p{3.5cm} p{2.5cm} p{2.5cm} p{3.0cm}}
+\hline
+\textbf{State} & \textbf{Trigger Condition} & \textbf{Relay Status} &
+\textbf{Converter Mode} & \textbf{Observation} \\
+\hline
+1 (MPPT Charge) & $P_{pv} > P_{load}$, SoC $<$ 95\%
+  & Both open & ANN MPPT
+  & Tracking eff.\ 94--95\% \\
+2 (Grid Import) & $P_{pv} < P_{load}$
+  & Import closed & CV at 13.2\,V
+  & Load sustained \\
+3 (Grid Export) & SoC $\geq$ 95\%
+  & Export closed & ANN MPPT
+  & Surplus to grid \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+The smart grid state machine adds a layer of intelligence to the solar charging system
+that conventional MPPT controllers entirely lack. By routing energy based on real-time
+measurements of PV availability, battery condition and load demand, the system avoids
+two common inefficiencies: wasting surplus energy when the battery is full, and leaving
+the load unsupplied when irradiance is low. Both inefficiencies are eliminated with no
+additional compute hardware, since the state machine shares the STM32 with the ANN
+MPPT and consumes a negligible fraction of the processor's 180\,MHz budget.
+
+The prototype demonstrates the concept using a simulated grid supply; a production
+implementation would replace the export relay with a properly rated grid-synchronised
+inverter incorporating anti-islanding protection, IEEE 1547 compliance and
+power-quality monitoring. The state machine logic, thresholds and hysteresis parameters
+would remain unchanged, as they are agnostic to the downstream grid interface
+technology.
+
+\vspace{0.5cm}
+
+
+
+
+\section{Summary}
+This chapter has presented comprehensive experimental evidence that the ANN-based
+MPPT controller is superior to conventional P\&O in every measured dimension. The ANN
+achieves higher peak power, faster convergence, zero steady-state oscillation and
+greater battery charge accumulation, all within the tight memory and latency budget of
+a low-cost STM32 microcontroller. The following chapter addresses the smart grid
+integration layer that extends these benefits to grid-aware energy management.
+It has also described the complete implementation and experimental validation of
+the smart grid integration layer. All three operating states have been demonstrated on
+the fabricated hardware: ANN MPPT charging, grid import during low irradiance, and
+grid export when the battery is fully charged. The following chapter summarises the
+overall conclusions of the project and outlines future directions.

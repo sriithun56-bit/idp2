@@ -1,0 +1,283 @@
+\chapter{Introduction}
+The growing global emphasis on renewable energy has placed photovoltaic (PV)
+generation at the centre of clean power infrastructure. However, the non-linear
+current-voltage characteristics of PV modules, combined with continuously varying
+irradiance and temperature, mean that a passive connection between a panel and a load
+rarely operates at the Maximum Power Point (MPP). This chapter introduces the
+project, surveys the relevant literature on MPPT techniques and Artificial Neural
+Network (ANN) based controllers, sets out the motivation, problem statement and
+objectives, and concludes with the methodology, assumptions and an outline of the
+remaining chapters.
+
+\section[Introduction]{\textbf{Introduction}}
+Solar PV systems convert sunlight into electrical energy through the photovoltaic
+effect, but their output is fundamentally non-linear. For any given operating condition,
+there exists a single operating point on the P-V curve at which the panel delivers its
+maximum power. This point shifts continuously with irradiance, temperature,and load variation. A Maximum Power Point Tracking (MPPT) controller is
+therefore required to dynamically adjust the operating point of a DC-DC converter so
+that the PV array remains at, or close to, the MPP at all times.
+
+Conventional MPPT algorithms such as Perturb and Observe (P\&O) and Incremental
+Conductance (INC) are widely deployed because of their algorithmic simplicity and low
+computational cost. However, these methods are iterative in nature and rely on
+perturbing the operating point and observing the resulting change in power. This
+perturbation behaviour produces persistent steady-state oscillations around the MPP and
+slow convergence under rapidly changing irradiance, both of which directly translate
+into energy loss.
+
+Artificial Neural Network (ANN) based MPPT has been proposed as an alternative
+that learns the non-linear mapping between PV operating parameters and the optimal
+duty cycle directly. Once trained, an ANN can predict the duty cycle in a single forward
+pass without iterative search. The challenge has historically been deployment: most ANN
+MPPT studies in the literature execute inference on PCs or cloud platforms rather than
+on embedded hardware. With the maturing of the TinyML ecosystem, particularly
+STMicroelectronics X-CUBE-AI, it is now feasible to compress and deploy a trained
+network onto a low-cost microcontroller for real-time edge inference.
+
+A second limitation of conventional solar charging systems is that they operate in
+isolation. When the battery is fully charged, surplus solar energy is wasted; when solar
+power is insufficient, the load is left unsupplied. The integration of a smart grid
+decision logic alongside the MPPT controller addresses this gap by enabling adaptive
+routing of energy between the PV source, the battery and the grid.
+
+This Interdisciplinary Project (IDP) brings together power electronics, embedded
+systems and machine learning to design and prototype an ANN-based MPPT controller
+integrated with a smart grid state machine on a single STM32F446RE microcontroller,
+driving a synchronous buck converter built on a custom PCB.
+
+\begin{figure}[htb]
+\centering
+  \includegraphics[width=0.85\textwidth]{Figures/system_block}
+  \caption{High-level system overview.}
+  \label{fig:sys_block_intro}
+\end{figure}
+
+The proposed architecture, shown in Figure~\ref{fig:sys_block_intro}, combines
+on-board voltage and current sensing of both the PV side and the battery side and a temperature sensor, a
+synchronous buck converter driven by a dedicated gate driver IC, and a TinyML
+inference engine that produces the PWM duty cycle. The same microcontroller hosts a
+parallel state machine that decides whether the system should track the MPP, import
+power from the grid, or export surplus power.
+
+\section[Literature Review]{\textbf{Literature Review}}
+This section reviews recent and foundational work in three areas relevant to the
+project: MPPT algorithm development, ANN-based MPPT controllers, and the use of
+wide-bandgap semiconductor devices for high-efficiency power conversion. The
+literature is summarised below, with each entry highlighting both the contribution and
+the residual research gap that motivates the present work.
+
+\subsection{Conventional and Improved MPPT Techniques}
+Esram and Chapman \cite{esram2007} provide the canonical comparison of MPPT
+techniques, classifying methods such as Perturb and Observe, Incremental Conductance,
+fractional open-circuit voltage, fractional short-circuit current and ripple correlation
+control. Their analysis establishes that no single method is optimal across all operating
+conditions and that the choice involves a trade-off between tracking speed, steady-state
+accuracy and implementation complexity.
+
+Femia et al.\ \cite{femia2005} address the well-known limitation of fixed step P\&O by
+proposing an optimised perturbation strategy in which the step size is selected based on
+the converter dynamics. The work demonstrates that while step-size optimisation reduces
+oscillation amplitude, the fundamental hill-climbing nature of the algorithm continues to
+produce steady-state ripple and slow response under fast irradiance transients.
+
+Kahani et al.~\cite{kahani2023} present an improved P\&O algorithm that further
+refines tracking efficiency and reduces steady-state oscillations. The authors note
+however that the method remains rule-based rather than AI-driven and that performance
+degrades under complex multi-peak shading and dynamic load profiles.
+
+Danandeh and Mousavi \cite{danandeh2018} contribute a comprehensive review of MPPT
+methods spanning conventional, intelligent and hybrid techniques. The review confirms a
+clear trend in the field: ANN, fuzzy logic and hybrid AI-based methods consistently
+outperform purely iterative methods, particularly under non-uniform irradiance.
+
+\subsection{ANN-Based MPPT Controllers}
+Rai et al.\ \cite{rai2011} present an early simulation model of an ANN-based MPPT
+controller for solar PV systems. The work establishes the feasibility of using a
+feed-forward network to map irradiance and temperature to the optimal operating
+voltage, and reports tracking performance superior to P\&O in MATLAB/Simulink. The
+study is, however, simulation only and does not address embedded deployment.
+
+Qais et al.~\cite{qais2020} develop an enhanced ANN MPPT specifically for partially
+shaded PV systems and validate it against an experimental dataset. Their network
+successfully avoids local-MPP trapping that affects P\&O under shading. The study
+uses a desktop inference environment and does not consider bidirectional grid
+interaction.
+
+Hassan et al.~\cite{hassan2024} propose an ANN controller for an on-grid PV system
+under partial shading. The work shows reduced oscillations and improved efficiency
+under non-uniform irradiance. The reported gap is the absence of bidirectional grid
+behaviour in the model.
+
+Rahiman et al.~\cite{rahiman2024} present an improved ANN MPPT for grid-tied PV
+systems, reporting faster tracking and reduced total harmonic distortion at the grid
+interface. Integration with smart energy management is not addressed.
+
+Nath et al.~\cite{nath2025} propose a hybrid Deep Neural Network and P\&O
+architecture in which the DNN provides fast convergence and the P\&O stage refines
+steady-state operation. Convergence speed and stability both improve relative to
+standalone P\&O, but real-time hardware validation remains open.
+
+Pavan Kumar et al.~\cite{pavan2024} present a comparative analysis of P\&O,
+Incremental Conductance and ANN controllers, concluding that ANN provides the best
+stability and minimum oscillation. The study is simulation-based and does not include
+hardware deployment or real-time inference on embedded targets.
+
+Shyam et al.~\cite{shyam2023} report that an ANN-based MPPT outperforms P\&O under
+dynamic conditions in a PV application. Grid interaction and intelligent energy routing
+are listed as limitations of the work.
+
+Dhir et al.~\cite{dhir2025} provide a comparative assessment of MPPT techniques
+covering ANN, fuzzy logic and incremental conductance. ANN is identified as the
+strongest performer under dynamic conditions; the gap noted is the absence of deep
+learning models and real-time adaptive ANN evaluation.
+
+Gao et al.~\cite{gao2023} provide a broad survey of AI techniques applied to power
+converter control, covering ANN, reinforcement learning and classical machine learning.
+The survey identifies the lack of a unified framework that combines MPPT and grid
+interaction as an outstanding research area.
+
+\subsection{Wide-Bandgap Devices for Efficient Power Conversion}
+Lidow et al.\ \cite{lidow2015} establish the case for Gallium Nitride (GaN) transistors
+in efficient power conversion. The lower gate charge, absence of minority-carrier
+storage effects and faster switching transitions of GaN devices reduce switching losses
+by an order of magnitude relative to comparable silicon MOSFETs at the same switching
+frequency.
+
+Jones, Wang and Costinett \cite{jones2016} review commercially available GaN power
+devices and the design challenges associated with their use, including gate-drive
+integrity, layout-induced parasitics and EMI considerations at high $dv/dt$.
+
+Reusch and Strydom \cite{reusch2014} present a study of the effect of PCB layout on
+circuit performance in high-frequency GaN-based point-of-load converters. They show
+that loop inductance in the gate-drive and power loops is the dominant contributor to
+switching losses and ringing in GaN converters.
+
+\subsection{Identified Research Gap}
+The literature establishes three consistent observations. First, ANN-based MPPT
+consistently outperforms iterative techniques under dynamic conditions. Second, almost all reported ANN MPPT implementations remain at the
+simulation level or run on PC-class inference platforms; embedded deployment on
+resource-constrained microcontrollers is rare. Third, no reviewed work integrates ANN
+MPPT with a grid-aware energy routing decision layer on a single embedded target. The
+present project addresses all three gaps by deploying a TinyML ANN MPPT alongside
+a smart grid state machine on a single STM32 microcontroller, validated on a custom PCB.
+
+\section[Motivation]{\textbf{Motivation}}
+The motivation for this work arises from three converging observations. Conventional
+P\&O MPPT, while simple, continues to dissipate energy through steady-state
+oscillations and responds slowly to rapidly changing irradiance, both of which are
+particularly relevant under realistic outdoor conditions in tropical environments.
+ANN-based controllers offer a direct, non-iterative mapping from sensed PV parameters
+to the optimal duty cycle and, with the maturing of the TinyML ecosystem, can now be
+compressed and deployed on low-cost microcontrollers without sacrificing real-time
+performance. Finally, the persistent isolation of solar charging systems from the grid
+leads to wasted surplus energy and unnecessary load shedding when generation is low;
+an embedded smart grid state machine can correct this without adding any new compute
+hardware. The opportunity to combine these three threads on a single STM32 driving a
+custom-designed synchronous buck converter forms the basis of this interdisciplinary
+project.
+
+\section[Problem Statement]{\textbf{Problem Statement}}
+Existing PV charging systems are limited by three concurrent shortcomings:
+conventional P\&O MPPT exhibits steady-state oscillations and slow tracking under
+dynamic irradiance and load conditions; reported ANN-based MPPT methods are seldom
+deployed on embedded microcontrollers, restricting their use in low-cost, distributed
+solar installations; and standalone solar chargers operate without grid awareness,
+leading to wasted energy when the battery is full and unmet load demand when
+irradiance is insufficient. There is therefore a need for a unified embedded solution
+that performs adaptive, oscillation-free MPPT and grid-aware energy routing on a
+single resource-constrained platform.
+
+\section[Objectives]{\textbf{Objectives}}
+The objectives of the project are:
+\begin{enumerate}
+\item To design a synchronous buck converter and interface it with a solar PV panel
+      and a battery system on a custom-fabricated PCB.
+\item To collect real PV data and train a lightweight ANN to predict the optimal duty
+      cycle under varying irradiance and temperature conditions.
+\item To compress and deploy the trained ANN on an STM32 microcontroller using the
+      TinyML pipeline (TensorFlow Lite with X-CUBE-AI) for real-time inference.
+\item To replace conventional P\&O MPPT with the ANN-based controller and achieve
+      faster convergence with negligible steady-state oscillations.
+\item To implement a smart grid decision state machine on the same STM32 to
+      adaptively manage energy flow between PV, battery and grid.
+\item To validate system performance through hardware measurements and simulation,
+      comparing ANN against P\&O under realistic operating conditions.
+\end{enumerate}
+
+\section[Brief Methodology of the Project]{\textbf{Brief Methodology of the Project}}
+The project follows a layered methodology. First, the power stage was designed
+analytically: a synchronous buck topology was selected over a conventional asynchronous
+buck to eliminate the freewheeling diode drop, and component values for the inductor
+and output capacitor were derived from standard buck-converter design equations. A
+regulated 5\,V auxiliary supply was added to power the gate driver and microcontroller,
+generated by an MCP16311 buck regulator. Gate-drive was assigned to the MCP14700
+synchronous gate driver IC controlling two GaN power MOSFETs.
+
+Second, a MATLAB/Simulink model of the PV module, buck converter and battery was
+assembled and used to validate component values, observe duty-cycle response across
+irradiance and temperature, and generate synthetic training data for the ANN where
+experimental coverage was limited.
+
+Third, an ANN architecture was selected to balance accuracy against on-chip memory.
+A five-input, two-hidden-layer feed-forward network with a single duty-cycle output was
+chosen, yielding approximately 200 parameters that fit comfortably in the STM32 flash
+and RAM budget. The network was trained in Python using Keras/TensorFlow, then
+quantised to 8-bit integers and deployed via X-CUBE-AI.
+
+Fourth, the schematic and PCB were designed in KiCad, routed for short gate-loop and
+power-loop paths in keeping with high-frequency converter best practice, fabricated and
+assembled.
+
+Fifth, experimental validation was carried out by comparing the ANN controller against
+P\&O measuring tracking
+efficiency, convergence time, steady-state oscillation and battery state-of-charge
+accumulation.A brief methodology diagram in shown in the fig 1.2 .
+\newpage
+
+\begin{figure}[htb]
+\centering
+  \includegraphics[width=0.55\textwidth,keepaspectratio]{Figures/brief_methodology.png}
+  \caption{Brief Methodology.}
+  \label{fig:brief_methodology}
+\end{figure}
+ \newpage
+
+\section[Assumptions and Constraints]{\textbf{Assumptions Made / Constraints of the Project}}
+The following assumptions and constraints define the scope under which the project is
+valid.
+\begin{itemize}
+\item The PV source is treated as a single panel operating in continuous conduction
+      mode; multi-panel and partial-shading scenarios are not addressed.
+\item The grid interface is validated through a simulated grid supply; a full
+      grid-connected inverter with anti-islanding protection is outside scope.
+\item The synthetic training data assumes ideal sensor calibration; sensor offset and
+      gain errors are corrected in firmware.
+\item The ANN is assumed to generalise across the irradiance and temperature ranges
+      represented in its training set.
+\item Component selection is constrained to parts available in the laboratory inventory,
+      in particular the GaN MOSFETs, MCP14700 gate driver and MCP16311 regulator.
+\end{itemize}
+
+\section[Organisation of the Report]{\textbf{Organisation of the Report}}
+This report is organised as follows.
+\begin{itemize}
+\item \textbf{Chapter 2} presents the theoretical background of solar PV systems, the
+      synchronous buck converter, the GaN MOSFET as a high-frequency switch, the
+      comparison between P\&O and ANN-based MPPT, and the TinyML deployment concept.
+\item \textbf{Chapter 3} presents the system design, including the high-level block
+      diagram, the smart grid decision state machine, schematic-level design, component
+      sizing, sensor and microcontroller integration, MATLAB/Simulink pre-design
+      analysis, ANN architecture and TinyML deployment pipeline, and PCB routing.
+\item \textbf{Chapter 4} describes the hardware implementation and testing methodology,
+      covering PCB fabrication, prototype assembly, sensor calibration, the ANN
+      deployment procedure on the STM32, and the experimental test setup.
+\item \textbf{Chapter 5} presents the experimental results, with an emphasis on the
+      comparative performance of ANN-based versus P\&O MPPT in terms of tracking
+      efficiency, convergence time, steady-state oscillation, power output and battery
+      charging behaviour.Describes the smart grid integration, detailing the state
+      machine implementation, hardware connections and the validation of energy routing
+      between the PV source, battery and grid.
+
+\item \textbf{Chapter 6} summarises the conclusions drawn from the project and outlines
+      directions for future work.
+\end{itemize}

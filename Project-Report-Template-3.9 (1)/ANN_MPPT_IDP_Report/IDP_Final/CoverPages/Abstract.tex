@@ -1,0 +1,31 @@
+Photovoltaic systems operate under continuously varying temperature and irradiance,
+which makes Maximum Power Point Tracking essential for efficient energy extraction.
+Conventional Perturb and Observe MPPT suffers from steady-state oscillations and slow
+responses under dynamic conditions, while existing artificial-neural-network-based
+approaches typically rely on PC- or cloud-level inference and do not address grid-aware
+energy routing. Standalone solar charging systems further compound these inefficiencies
+by operating in isolation: surplus energy is wasted when the battery is full, and load
+demand is unmet when irradiance is low.
+
+This Interdisciplinary Project addresses all three limitations through a unified embedded
+solution. The proposed system replaces P\&O with a five-input, two-hidden-layer
+feed-forward artificial neural network of approximately 200 weights, trained offline on
+data generated from a validated MATLAB/Simulink model and quantised to 8-bit integers
+for deployment on an STM32F446RE microcontroller using the X-CUBE-AI TinyML
+pipeline. Finite-state smart-grid decision logic runs on the same microcontroller,
+governing energy routing between the solar source, battery and grid based on sensed
+power, state of charge and load demand. A custom synchronous buck converter built
+around the MCP14700 gate driver and gallium nitride MOSFETs provides the
+high-efficiency power conversion stage, with a regulated 5\,V auxiliary supply and a
+multi-stage input capacitor bank ensuring stable operation under switching transients.
+
+Experimental results demonstrate that the ANN-based MPPT achieves a tracking
+efficiency of up to 97\% compared to 92\% for conventional P\&O, with convergence to
+the maximum power point in approximately 0.15--0.20\,s versus 0.45--0.50\,s for P\&O.
+Steady-state power oscillations are negligible with the ANN controller compared to
+persistent 0.4\,W fluctuations observed with P\&O. Battery state-of-charge measurements
+show that the ANN approach achieves approximately 12\% higher charge accumulation over a
+60-minute charging period. Converter efficiency remains above 92\% throughout
+operation. A smart grid decision state machine governs adaptive energy routing between
+PV generation, battery storage and the grid, with all three operational states -- MPP
+charging, grid import and grid export -- validated through hardware experiments.

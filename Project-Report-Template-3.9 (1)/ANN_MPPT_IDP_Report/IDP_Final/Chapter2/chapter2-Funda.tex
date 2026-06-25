@@ -1,0 +1,115 @@
+\chapter{Theory and Fundamentals of ANN-Based MPPT and Power Conversion}
+
+The system proposed in this work draws on three distinct technical domains: solar photovoltaic energy conversion, switched-mode power electronics and embedded machine learning. A coherent design requires a working understanding of each. This chapter develops the photovoltaic source model and the resulting need for maximum power point tracking, contrasts the conventional Perturb and Observe algorithm with an artificial neural network controller, presents the synchronous buck converter as the chosen power conversion stage with a quantitative treatment of its switching losses, motivates the use of Gallium Nitride MOSFETs, and closes with the TinyML deployment concept that makes embedded ANN inference feasible on a low-cost microcontroller.
+
+\section{Solar Photovoltaic Source Characteristics}
+A photovoltaic cell is a large-area p-n junction in which absorbed photons generate electron-hole pairs that are separated by the built-in junction electric field. The terminal current-voltage characteristic of a single ideal cell is described by the single-diode model
+\begin{equation}
+I = I_{ph} - I_0\left(e^{\frac{q(V + I R_s)}{n k T}} - 1\right) - \frac{V + I R_s}{R_{sh}}
+\label{eq:diode}
+\end{equation}
+where $I_{ph}$ is the light-generated current proportional to incident irradiance, $I_0$ is the diode saturation current, $R_s$ and $R_{sh}$ are the series and shunt parasitic resistances, $q$ is the electron charge, $k$ is Boltzmann's constant, $n$ is the diode ideality factor and $T$ is the junction temperature in kelvin.
+
+The instantaneous power delivered to a load at the terminal is $P = V I$. For fixed irradiance and temperature, this product is non-monotonic in $V$: it rises from zero at short-circuit, reaches a single maximum at the Maximum Power Point, and falls back to zero at open-circuit. The voltage and current at this maximum are denoted $V_{MPP}$ and $I_{MPP}$. Two practical complications arise. First, both $V_{MPP}$ and $I_{MPP}$ shift continuously with environmental conditions: irradiance dominates the variation in $I_{MPP}$ through its effect on $I_{ph}$, while temperature shifts $V_{MPP}$ through the temperature dependence of $I_0$. Second, when cells in a series-connected module are unequally illuminated, the P-V curve develops multiple local maxima and only one is the true global MPP. A passive resistive match between the panel and the load almost never operates at this point, which establishes the requirement for a controllable converter operating under closed-loop tracking.
+
+\section{Maximum Power Point Tracking Algorithms}
+The MPPT controller continuously adjusts the duty cycle of the DC-DC converter so that the effective load presented to the panel keeps the operating point at the MPP. Two algorithms are relevant to this work and are contrasted below.
+
+\subsection{Perturb and Observe}
+The Perturb and Observe (P\&O) method follows a hill-climbing principle. At each control cycle the algorithm samples the PV voltage $V_{pv}$ and current $I_{pv}$, computes the instantaneous power $P_{pv}$, compares it against the previous cycle's power $P_{old}$, and selects the next perturbation direction from the signs of $\Delta P$ and $\Delta V$. If $\Delta P > 0$ and $\Delta V > 0$, the operating point is climbing toward the MPP from the left and the controller continues to decrease the duty cycle to raise the voltage. If $\Delta P > 0$ and $\Delta V < 0$, the climb is from the right and the controller continues to increase the duty cycle. If $\Delta P < 0$ in either direction, the algorithm has crossed the MPP and reverses.
+
+The strengths of P\&O are simplicity, very low memory footprint and freedom from any model dependence on the particular panel. Its weaknesses follow directly from the hill-climbing structure. Because the algorithm requires a non-zero perturbation each cycle to detect the gradient, the operating point oscillates around the MPP at steady state, with the oscillation amplitude set by the perturbation step size. Reducing the step size suppresses the oscillation but slows the response to irradiance changes; increasing the step size has the opposite effect. There is no single step size that is optimal across all operating conditions. Under fast irradiance transients, P\&O can also misinterpret an irradiance-driven change in power as the consequence of its own perturbation and track in the wrong direction.
+
+\subsection{Artificial Neural Network MPPT}
+An ANN MPPT controller replaces the iterative search with a single forward pass. A feed-forward network is trained offline on a dataset of $(V_{pv}, I_{pv}, V_{bat}, I_{bat}) \mapsto D_{opt}$ pairs, where $D_{opt}$ is the optimal duty cycle determined by a sweep of a validated Simulink model or by experimental characterisation. At runtime the network ingests the sensed values, propagates them through the trained weights and produces the predicted duty cycle directly. There is no perturbation cycle and consequently no algorithmic source of steady-state oscillation. The transient response is essentially the latency of one forward pass, which on a Cortex-M4 microcontroller is on the order of tens of microseconds for the network sized in this project.
+
+The cost is a dependence on training data. The network can only generalise to environmental conditions adequately represented in the training set, and a network trained for one panel does not transfer perfectly to a panel with significantly different electrical characteristics. The architecture chosen to balance accuracy against the on-chip memory budget is described in Chapter~3.
+
+\section{Synchronous Buck Converter}
+A buck topology is the natural choice for stepping down a panel voltage to a battery voltage. In a conventional asynchronous buck, a freewheeling diode conducts during the switch off-time. The forward voltage drop of this diode, typically 0.7\,V for a silicon junction or 0.4\,V for a Schottky, dissipates significant power at the currents associated with PV charging.
+
+The synchronous buck replaces the freewheeling diode with a second active switch, the synchronous rectifier $Q_{sync}$. During the off-time of the main switch, $Q_{sync}$ is turned on and conducts the inductor current through its on-resistance $R_{DS(on)}$. The conduction loss in the rectifier is
+\begin{equation}
+P_{cond,sync} = I_{L,RMS}^2 \cdot R_{DS(on)}
+\end{equation}
+which, for low-$R_{DS(on)}$ MOSFETs, is substantially smaller than the diode drop it replaces. The trade-offs are an additional gate-drive channel and the requirement to manage dead-time so that both switches are never simultaneously on. Modern integrated synchronous gate drivers, such as the Microchip MCP14700 used in this project, provide both gate signals and dead-time management internally.
+
+For correct operation at the design load, the converter must remain in Continuous Conduction Mode, meaning the inductor current does not fall to zero during the switch off-time. The inductance required to maintain CCM with a chosen ripple current $\Delta I_L$ is
+\begin{equation}
+L = \frac{V_{out} \cdot (V_{in} - V_{out})}{\Delta I_L \cdot f_{sw} \cdot V_{in}}
+\label{eq:inductance}
+\end{equation}
+where $f_{sw}$ is the switching frequency. The output capacitor is sized from the steady-state ripple requirement
+\begin{equation}
+C_{out, min} = \frac{\Delta I_L}{8 \cdot f_{sw} \cdot \Delta V_{out}}
+\label{eq:cap_ripple}
+\end{equation}
+and additionally from a transient overshoot constraint. These standard relations are applied directly in Chapter~3 to size the actual hardware.
+
+\section{Switching Loss and the Case for GaN MOSFETs}
+Switching loss in a hard-switched converter is dominated by the temporal overlap between $I_D(t)$ and $V_{DS}(t)$ during turn-on and turn-off. To first order, the energy lost per switching event is
+\begin{equation}
+E_{sw} = \frac{1}{2} V_{DS} \cdot I_D \cdot \Delta t
+\end{equation}
+and the corresponding power loss at frequency $f_{sw}$ is
+\begin{equation}
+P_{sw} = E_{sw} \cdot f_{sw} = \frac{1}{2} V_{DS} \cdot I_D \cdot \Delta t \cdot f_{sw}
+\label{eq:psw}
+\end{equation}
+where $\Delta t$ is the effective switching transition time. Equation \eqref{eq:psw} shows that switching loss scales linearly with both transition time and switching frequency.
+
+In silicon MOSFETs, $\Delta t$ is set by three intrinsic device characteristics. The gate charge $Q_g$ is relatively large, requiring a longer charging interval through the gate-drive resistance. The channel rise and fall times are slower, increasing the duration of the voltage-current overlap. The body diode stores minority carriers, giving rise to a reverse-recovery current that prolongs the transition during which both voltage and current are non-zero. The combined effect is a large $\Delta t$ and consequently large switching losses, which forces silicon designs to operate at relatively low switching frequencies, typically below 100\,kHz, to keep efficiency acceptable.
+
+Gallium Nitride MOSFETs differ in all three respects. The gate charge is roughly an order of magnitude smaller, the rise and fall times are several times faster, and the device structure has no minority-carrier storage in the off-state. The transition time $\Delta t_{GaN}$ is therefore substantially smaller than $\Delta t_{Si}$ for comparable voltage and current ratings. Substituting this into Equation \eqref{eq:psw} predicts a proportional reduction in switching loss, and permits operation at substantially higher switching frequencies, which in turn reduces the size of the magnetic and capacitive components and improves transient response. Table \ref{tab:si_gan} summarises the device-level comparison at a representative switching frequency of 50\,kHz.
+
+\begin{table}[htb]
+\centering
+\caption{Comparison of Si and GaN MOSFET characteristics and their impact on converter efficiency at 50\,kHz.}
+\label{tab:si_gan}
+\begin{tabular}{p{3.7cm} p{2.4cm} p{2.4cm} p{3.5cm}}
+\hline
+\textbf{Parameter} & \textbf{Si MOSFET} & \textbf{GaN MOSFET} & \textbf{Impact on Efficiency} \\
+\hline
+$R_{DS(on)}$ & 25--40\,m$\Omega$ & 5--10\,m$\Omega$ & Lower conduction loss \\
+Gate charge $Q_g$ & 57\,nC & 8\,nC & Faster switching \\
+Rise + fall time & 52\,ns & 11\,ns & Reduced switching overlap \\
+Switching loss $P_{sw}$ & 2.5--3.5\,W & 0.5--0.8\,W & 70--80\% reduction \\
+Conduction loss $P_{cond}$ & 1.8--2.5\,W & 0.6--1.0\,W & Lower due to low $R_{DS(on)}$ \\
+Total MOSFET loss & 4.5--6\,W & 1.2--1.8\,W & 65--75\% lower loss \\
+Junction temperature rise & High & Low & Improved thermal performance \\
+Efficiency impact & Baseline & +2 to +5\% & Higher MPPT efficiency \\
+\hline
+\end{tabular}
+\end{table}
+
+The combination of lower conduction and switching losses, faster transitions and reduced thermal stress makes GaN MOSFETs the appropriate choice for the high-frequency synchronous buck stage of this project. The voltage and current ratings of the panel and battery used in this work are well within the available device envelope, and the headroom on switching frequency permits a smaller inductor and output capacitor than would be possible with a silicon design at comparable efficiency.
+
+\section{Artificial Neural Networks as Function Approximators}
+A feed-forward Multi-Layer Perceptron (MLP) consists of an input layer, one or more hidden layers and an output layer, with each neuron in a layer connected to every neuron in the next layer through a learned weight. The output of a single neuron is
+\begin{equation}
+y = \phi\left(\sum_{i=1}^{n} w_i x_i + b\right)
+\label{eq:neuron}
+\end{equation}
+where $x_i$ are the inputs, $w_i$ are the learned weights, $b$ is a learned bias and $\phi(\cdot)$ is a non-linear activation function. The Universal Approximation Theorem establishes that a feed-forward network with at least one hidden layer of sufficient width can approximate any continuous function on a compact domain to arbitrary accuracy. In the present application, the function being approximated is the mapping from sensed PV and battery quantities to the optimal duty cycle, which is continuous over the operating envelope of the converter.
+
+\subsection{Activation Functions and Network Depth}
+Two activation choices are relevant to this work. The Rectified Linear Unit (ReLU), defined as $\phi(x) = \max(0, x)$, is computationally inexpensive on a microcontroller because it requires only a sign test and avoids the transcendental functions used by sigmoid and hyperbolic tangent activations. ReLU is therefore used in the hidden layers of the ANN proposed in this project. A linear activation is used at the output layer because the duty cycle is a continuous regression target rather than a class label.
+
+Network depth and width are chosen to balance representational capacity against the on-chip memory available on the STM32F446RE. The selected architecture, justified in detail in Chapter~3, has two hidden layers of widths 16 and 8 with four inputs and a single output, yielding approximately 200 learnable parameters. This is small enough to fit comfortably in flash and RAM after quantisation, and large enough to capture the non-linear PV-to-duty-cycle relationship within the required accuracy.
+
+\subsection{Training Procedure}
+The network is trained offline using the Mean Squared Error loss
+\begin{equation}
+\mathcal{L}_{MSE} = \frac{1}{N} \sum_{k=1}^{N} \left(D_{pred,k} - D_{opt,k}\right)^2
+\end{equation}
+which penalises large deviations from the ground-truth optimal duty cycle. The Adam optimiser is used with a learning rate of $10^{-3}$, and an early-stopping criterion on validation loss prevents overfitting. The dataset is split into training, validation and test partitions in a 70/15/15 ratio. Inputs and outputs are min-max scaled to the interval $[0, 1]$ before training to ensure stable gradient descent.
+
+\section{TinyML and Embedded Deployment}
+Embedded deployment of a trained network on a microcontroller raises three challenges that desktop inference does not face. Memory is the first: weights stored as 32-bit floats consume four bytes each and a naive deployment can quickly exhaust the flash and RAM of a low-cost microcontroller. Compute is the second: the floating-point multiply-accumulate operations in a forward pass must complete within the control-loop period of the converter. Latency consistency is the third: the inference time must be deterministic so that the PWM update jitter does not propagate into the converter output.
+
+The TinyML pipeline addresses these constraints through a combination of model conversion and integer quantisation. Post-training quantisation converts the 32-bit floating-point weights and activations of the trained network to 8-bit integers, reducing the memory footprint by a factor of approximately four with a typical accuracy loss below 0.5\%. The STMicroelectronics X-CUBE-AI tool then compiles the quantised network into a C static library specifically optimised for the target Cortex-M core, exposing a clean inference API that is called from the main control loop. ADC samples of $V_{pv}$, $I_{pv}$, $V_{bat}$ and $I_{bat}$ are passed to the inference function, the predicted duty cycle is read back, and the result is written directly into the timer compare register that generates the PWM. The complete pipeline, from Keras training to STM32 inference, is described in detail in the next chapter.
+
+\vspace{0.75cm}
+\section{Summary}
+
+This chapter has established the theoretical foundation on which the system design rests. The non-linear PV characteristic motivates the need for active maximum power point tracking; the limitations of P\&O motivate the move to a non-iterative ANN controller; the synchronous buck topology with GaN MOSFETs provides the high-efficiency power conversion stage; and the TinyML pipeline enables the trained network to run on a low-cost microcontroller in real time. The following chapter applies these foundations to the concrete system design, presenting the schematic, the component sizing, the ANN architecture, the MATLAB pre-design analysis and the PCB layout produced for the prototype.

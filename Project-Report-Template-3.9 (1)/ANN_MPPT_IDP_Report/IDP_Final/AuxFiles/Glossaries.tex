@@ -1,0 +1,100 @@
+%% ============================================================
+%%  AuxFiles/Glossaries.tex
+%%  Acronyms and Symbols for ANN-MPPT IDP Report
+%% ============================================================
+
+%% ---- Acronyms ----
+\newacronym{mppt}{MPPT}{Maximum Power Point Tracking}
+\newacronym{ann}{ANN}{Artificial Neural Network}
+\newacronym{pv}{PV}{Photovoltaic}
+\newacronym{po}{P\&O}{Perturb and Observe}
+\newacronym{inc}{INC}{Incremental Conductance}
+\newacronym{mpp}{MPP}{Maximum Power Point}
+\newacronym{pwm}{PWM}{Pulse Width Modulation}
+\newacronym{mlp}{MLP}{Multi-Layer Perceptron}
+\newacronym{relu}{ReLU}{Rectified Linear Unit}
+\newacronym{mse}{MSE}{Mean Squared Error}
+\newacronym{adc}{ADC}{Analog-to-Digital Converter}
+\newacronym{dma}{DMA}{Direct Memory Access}
+\newacronym{ccm}{CCM}{Continuous Conduction Mode}
+\newacronym{fsm}{FSM}{Finite State Machine}
+\newacronym{soc}{SoC}{State of Charge}
+\newacronym{pcb}{PCB}{Printed Circuit Board}
+\newacronym{ic}{IC}{Integrated Circuit}
+\newacronym{gan}{GaN}{Gallium Nitride}
+\newacronym{mosfet}{MOSFET}{Metal-Oxide-Semiconductor Field-Effect Transistor}
+\newacronym{idp}{IDP}{Interdisciplinary Project}
+\newacronym{tinyml}{TinyML}{Tiny Machine Learning}
+\newacronym{rms}{RMS}{Root Mean Square}
+\newacronym{esr}{ESR}{Equivalent Series Resistance}
+\newacronym{cv}{CV}{Constant Voltage}
+\newacronym{pi}{PI}{Proportional-Integral}
+\newacronym{mcu}{MCU}{Microcontroller Unit}
+
+%% ---- Symbols (symbolList glossary) ----
+\newglossaryentry{vpv}{
+  type=symbolList,
+  name={\ensuremath{V_{pv}}},
+  description={PV panel terminal voltage (V)},
+  sort={Vpv}
+}
+\newglossaryentry{ipv}{
+  type=symbolList,
+  name={\ensuremath{I_{pv}}},
+  description={PV panel terminal current (A)},
+  sort={Ipv}
+}
+\newglossaryentry{vbat}{
+  type=symbolList,
+  name={\ensuremath{V_{bat}}},
+  description={Battery terminal voltage (V)},
+  sort={Vbat}
+}
+\newglossaryentry{ibat}{
+  type=symbolList,
+  name={\ensuremath{I_{bat}}},
+  description={Battery charging/discharging current (A)},
+  sort={Ibat}
+}
+\newglossaryentry{dopt}{
+  type=symbolList,
+  name={\ensuremath{D_{opt}}},
+  description={Optimal PWM duty cycle},
+  sort={Dopt}
+}
+\newglossaryentry{fsw}{
+  type=symbolList,
+  name={\ensuremath{f_{sw}}},
+  description={Converter switching frequency (Hz)},
+  sort={fsw}
+}
+\newglossaryentry{rdson}{
+  type=symbolList,
+  name={\ensuremath{R_{DS(on)}}},
+  description={MOSFET drain-source on-resistance ($\Omega$)},
+  sort={RDSon}
+}
+\newglossaryentry{eta}{
+  type=symbolList,
+  name={\ensuremath{\eta}},
+  description={Converter or tracking efficiency (\%)},
+  sort={eta}
+}
+\newglossaryentry{ppv}{
+  type=symbolList,
+  name={\ensuremath{P_{pv}}},
+  description={Instantaneous PV output power (W)},
+  sort={Ppv}
+}
+\newglossaryentry{lind}{
+  type=symbolList,
+  name={\ensuremath{L}},
+  description={Buck converter inductor value (H)},
+  sort={L}
+}
+\newglossaryentry{cout}{
+  type=symbolList,
+  name={\ensuremath{C_{out}}},
+  description={Buck converter output capacitance (F)},
+  sort={Cout}
+}

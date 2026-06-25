@@ -1,0 +1,37 @@
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces High-level system overview.}}{3}{figure.1.1}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Brief Methodology.}}{9}{figure.1.2}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Block diagram of the proposed AI-based smart energy management system.}}{23}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Smart grid decision state machine.}}{24}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Final schematic of the proposed system}}{25}{figure.3.3}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces 5\,V auxiliary supply based on the MCP16311 buck regulator.}}{25}{figure.3.4}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Synchronous buck converter power stage.}}{26}{figure.3.5}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Sensor and STM32 microcontroller interface.}}{28}{figure.3.6}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Input capacitor bank of the proposed buck converter.}}{29}{figure.3.7}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces MATLAB/Simulink model of the proposed MPPT system.}}{30}{figure.3.8}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Training and validation loss of the proposed ANN model.}}{31}{figure.3.9}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Error histogram of the trained ANN MPPT model.}}{32}{figure.3.10}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Performance comparison of candidate ANN architectures.}}{33}{figure.3.11}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces TinyML deployment pipeline from ANN training to STM32 inference.}}{34}{figure.3.12}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Pre-fabrication PCB routing with complete and front-layer views.}}{35}{figure.3.13}%
+\contentsline {figure}{\numberline {3.14}{\ignorespaces 3D model of the proposed PCB.}}{36}{figure.3.14}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Assembled PCB.}}{39}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Overview of the complete prototype hardware setup.}}{40}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Indoor bench test setup.}}{42}{figure.4.3}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Training and validation loss of the ANN-MPPT model plotted.}}{46}{figure.5.1}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Prediction error histogram for the ANN MPPT model.}}{47}{figure.5.2}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Performance comparison of candidate ANN architectures.}}{48}{figure.5.3}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Power--time comparison of ANN and P\&O MPPT under varying irradiance.}}{49}{figure.5.4}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Battery state-of-charge comparison of ANN and P\&O MPPT.}}{50}{figure.5.5}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces ANN and P\&O MPPT performance comparison for a 40 Wp mono solar panel}}{53}{figure.5.6}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Steady-state performance summary of ANN and P\&O MPPT methods}}{54}{figure.5.7}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Startup transient response comparison between ANN and P\&O MPPT controllers}}{55}{figure.5.8}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Battery state of charge comparison for ANN and P\&O MPPT methods}}{56}{figure.5.9}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces MPPT tracking comparison of ANN and P\&O at different times of the day}}{57}{figure.5.10}%
+\contentsline {figure}{\numberline {5.11}{\ignorespaces Smart grid system architecture.}}{59}{figure.5.11}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
